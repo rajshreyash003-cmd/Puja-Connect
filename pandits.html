@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Pandit – PujaConnect</title>
+  <meta name="description" content="Find verified Vedic priests for every sacred occasion. Filter by city, language, experience, and puja type." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Page-specific extras ── */
+    .pandits-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 28px;
+      align-items: start;
+      padding: 48px 0 80px;
+    }
+
+    /* Radio filter */
+    .filter-radio-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-radio-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .filter-radio-item input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .filter-radio-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    /* Sort select */
+    .sort-select {
+      padding: 10px 36px 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+      background: var(--white);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237A5C53' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 15px;
+      transition: var(--transition);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sort-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(232,117,24,0.1);
+    }
+
+    /* Featured badge on card */
+    .featured-ribbon {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: linear-gradient(135deg, var(--accent), #B8893A);
+      color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 50px;
+      letter-spacing: 0.05em;
+      z-index: 2;
+    }
+
+    /* Specialization subtitle on card */
+    .pandit-specialization {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.75);
+      position: relative;
+      z-index: 1;
+      margin-top: 4px;
+    }
+
+    /* Applied filter chips */
+    .active-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(232,117,24,0.1);
+      border: 1px solid rgba(232,117,24,0.25);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+    .filter-chip button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 960px) {
+      .pandits-layout {
+        grid-template-columns: 1fr;
+      }
+      .filter-sidebar {
+        position: static;
+      }
+    }
+    @media (max-width: 640px) {
+      .search-sort-bar { flex-direction: column; align-items: stretch; }
+      .sort-select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PAGE LOADER ══ -->
+  <div id="pageLoader" class="page-loader">
+    <div class="loader-logo">🕉 PujaConnect</div>
+    <div class="loader-spinner"></div>
+  </div>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon"><i class="fa-solid fa-om"></i></div>
+          <div class="logo-text">Puja<span>Connect</span></div>
+        </a>
+        <ul class="nav-links">
+          <li><a href="index.html"        class="nav-link" data-page="home">Home</a></li>
+          <li><a href="pandits.html"      class="nav-link" data-page="pandits">Find Pandit</a></li>
+          <li><a href="pujas.html"        class="nav-link" data-page="pujas">Puja Services</a></li>
+          <li><a href="booking.html"      class="nav-link" data-page="booking">Book Puja</a></li>
+          <li><a href="user-dashboard.html" class="nav-link" data-page="dashboard">Dashboard</a></li>
+        </ul>
+        <div class="nav-actions" id="navActions">
+          <a href="login.html" class="btn btn-outline btn-sm">Login</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ MOBILE NAV ══ -->
+  <div class="mobile-nav" id="mobileNav">
+    <div class="mobile-nav-panel">
+      <a href="index.html"          class="mobile-nav-link" data-page="home">🏠 Home</a>
+      <a href="pandits.html"        class="mobile-nav-link" data-page="pandits">🧘 Find Pandit</a>
+      <a href="pujas.html"          class="mobile-nav-link" data-page="pujas">🪔 Puja Services</a>
+      <a href="booking.html"        class="mobile-nav-link" data-page="booking">📅 Book Puja</a>
+      <a href="user-dashboard.html" class="mobile-nav-link" data-page="dashboard">📊 Dashboard</a>
+      <div class="mobile-nav-divider"></div>
+      <div id="mobileNavActions">
+        <a href="login.html"    class="mobile-nav-link">🔐 Login</a>
+        <a href="register.html" class="mobile-nav-link">📝 Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE HERO ══ -->
+  <section class="page-hero">
+    <div class="container">
+      <h1 class="page-hero-title">Find Your Perfect <span style="color:var(--accent-light)">Pandit</span></h1>
+      <p class="page-hero-subtitle">Discover verified Vedic priests for every sacred occasion</p>
+      <nav class="breadcrumb" aria-label="breadcrumb">
+        <a href="index.html" class="breadcrumb-item">Home</a>
+        <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+        <span class="breadcrumb-item active">Find Pandit</span>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main>
+    <div class="container">
+      <div class="pandits-layout">
+
+        <!-- ── LEFT: FILTER SIDEBAR ── -->
+        <aside>
+          <div class="filter-sidebar">
+            <div class="filter-heading">
+              <span><i class="fa-solid fa-sliders" style="color:var(--primary);margin-right:8px"></i>Filters</span>
+              <button class="filter-clear" id="clearAllBtn">Clear All</button>
+            </div>
+
+            <!-- Name Search -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);margin-right:6px"></i>Search by Name</label>
+              <div style="position:relative">
+                <i class="fa-solid fa-user" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-size:0.85rem"></i>
+                <input type="text" id="sidebarSearch" class="form-control" placeholder="Pandit name…" style="padding-left:36px" />
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-location-dot" style="color:var(--primary);margin-right:6px"></i>Location</label>
+              <div class="filter-check-list" id="locationFilters">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Language -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-language" style="color:var(--primary);margin-right:6px"></i>Language</label>
+              <div class="filter-check-list" id="languageFilters">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Experience -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-briefcase" style="color:var(--primary);margin-right:6px"></i>Experience</label>
+              <div class="filter-radio-list" id="experienceFilters">
+                <label class="filter-radio-item">
+                  <input type="radio" name="experience" value="any" checked />
+                  <span class="filter-radio-label">Any Experience</span>
+                </label>
+                <label class="filter-radio-item">
+                  <input type="radio" name="experience" value="0-5" />
+                  <span class="filter-radio-label">0 – 5 Years</span>
+                </label>
+                <label class="filter-radio-item">
+                  <input type="radio" name="experience" value="5-15" />
+                  <span class="filter-radio-label">5 – 15 Years</span>
+                </label>
+                <label class="filter-radio-item">
+                  <input type="radio" name="experience" value="15+" />
+                  <span class="filter-radio-label">15+ Years</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Price Range -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-indian-rupee-sign" style="color:var(--primary);margin-right:6px"></i>Price Range (per puja)</label>
+              <div class="price-range-inputs">
+                <input type="number" id="priceMin" placeholder="Min ₹" min="0" step="100" />
+                <span class="price-range-sep">to</span>
+                <input type="number" id="priceMax" placeholder="Max ₹" min="0" step="100" />
+              </div>
+            </div>
+
+            <!-- Puja Type -->
+            <div class="filter-section">
+              <label class="filter-label"><i class="fa-solid fa-fire" style="color:var(--primary);margin-right:6px"></i>Puja Type</label>
+              <div class="filter-check-list" id="pujaTypeFilters">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Apply Button -->
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" id="applyFiltersBtn">
+              <i class="fa-solid fa-filter"></i> Apply Filters
+            </button>
+          </div>
+        </aside>
+
+        <!-- ── RIGHT: RESULTS ── -->
+        <div>
+          <!-- Search + Sort Bar -->
+          <div class="search-sort-bar">
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="mainSearch" placeholder="Search pandits by name or specialization…" autocomplete="off" />
+            </div>
+            <select class="sort-select" id="sortSelect">
+              <option value="">Sort By</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Highest Rated</option>
+              <option value="experience">Most Experienced</option>
+            </select>
+          </div>
+
+          <!-- Active Filter Chips -->
+          <div class="active-filters" id="activeFilters"></div>
+
+          <!-- Results Count -->
+          <p class="results-count" id="resultsCount" style="margin-bottom:20px">
+            Showing <strong id="countShown">0</strong> of <strong id="countTotal">0</strong> Pandits
+          </p>
+
+          <!-- Pandit Grid -->
+          <div class="pandits-grid" id="panditsGrid">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="emptyState" style="display:none">
+            <span class="empty-icon">🧘</span>
+            <h3 class="empty-title">No Pandits Found</h3>
+            <p class="empty-text">Try adjusting your filters or clearing them to see more results.</p>
+            <button class="btn btn-primary" onclick="resetFilters()">
+              <i class="fa-solid fa-rotate-left"></i> Reset Filters
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand -->
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo" style="margin-bottom:14px;display:inline-flex">
+            <div class="logo-icon"><i class="fa-solid fa-om"></i></div>
+            <div class="logo-text">Puja<span>Connect</span></div>
+          </a>
+          <p class="footer-tagline">India's most trusted platform for booking verified Pandits and sacred puja services. Bringing divine blessings to your doorstep.</p>
+          <div class="footer-social">
+            <a href="#" class="social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" class="social-link" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#" class="social-link" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+        <!-- Quick Links -->
+        <div>
+          <h4 class="footer-heading">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html"   class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Home</a></li>
+            <li><a href="pandits.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Find Pandit</a></li>
+            <li><a href="pujas.html"   class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Puja Services</a></li>
+            <li><a href="booking.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Book Puja</a></li>
+            <li><a href="register.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Register as Pandit</a></li>
+          </ul>
+        </div>
+        <!-- Services -->
+        <div>
+          <h4 class="footer-heading">Services</h4>
+          <ul class="footer-links">
+            <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Griha Pravesh</a></li>
+            <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Satyanarayan Katha</a></li>
+            <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Rudrabhishek</a></li>
+            <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Vivah Puja</a></li>
+            <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.7rem"></i>Havan / Yagya</a></li>
+          </ul>
+        </div>
+        <!-- Contact -->
+        <div>
+          <h4 class="footer-heading">Contact Us</h4>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fa-solid fa-phone"></i></div>
+            <div class="footer-contact-text">+91 98765 00000<br/><span style="font-size:0.78rem;opacity:0.7">Mon–Sat, 9 AM – 7 PM</span></div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div class="footer-contact-text">support@pujaconnect.com</div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <div class="footer-contact-text">Mumbai, Maharashtra, India 400001</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <span>PujaConnect</span>. All rights reserved. Made with 🙏 in India.</p>
+        <div class="footer-bottom-links">
+          <a href="#" class="footer-bottom-link">Privacy Policy</a>
+          <a href="#" class="footer-bottom-link">Terms of Service</a>
+          <a href="#" class="footer-bottom-link">Refund Policy</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══ JS ══ -->
+  <script src="js/app.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── Constants ──────────────────────────────────────────────────
+    const CITIES    = ['Mumbai','Delhi','Bangalore','Pune','Varanasi','Chennai','Kolkata','Hyderabad'];
+    const LANGUAGES = ['Hindi','Sanskrit','English','Marathi','Tamil','Telugu','Bengali'];
+    const PUJA_IDS  = PC_DATA.pujas.slice(0,6).map(p => p.id);
+
+    // ── State ──────────────────────────────────────────────────────
+    let filteredPandits = [...PC_DATA.pandits];
+    let debounceTimer   = null;
+
+    // ── DOM refs ───────────────────────────────────────────────────
+    const panditsGrid   = document.getElementById('panditsGrid');
+    const emptyState    = document.getElementById('emptyState');
+    const countShown    = document.getElementById('countShown');
+    const countTotal    = document.getElementById('countTotal');
+    const activeFilters = document.getElementById('activeFilters');
+    const mainSearch    = document.getElementById('mainSearch');
+    const sidebarSearch = document.getElementById('sidebarSearch');
+    const sortSelect    = document.getElementById('sortSelect');
+    const priceMin      = document.getElementById('priceMin');
+    const priceMax      = document.getElementById('priceMax');
+
+    // ── Build sidebar checkboxes ───────────────────────────────────
+    function buildChecklist(containerId, items, name) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(item => `
+        <label class="filter-check-item">
+          <input type="checkbox" name="${name}" value="${item}" class="filter-cb" />
+          <span class="filter-check-label">${item}</span>
+        </label>`).join('');
+    }
+
+    function buildPujaTypeList() {
+      const el = document.getElementById('pujaTypeFilters');
+      el.innerHTML = PUJA_IDS.map(pid => {
+        const puja = PC_DATA.pujas.find(p => p.id === pid);
+        return puja ? `
+          <label class="filter-check-item">
+            <input type="checkbox" name="pujaType" value="${pid}" class="filter-cb" />
+            <span class="filter-check-label">${puja.name}</span>
+          </label>` : '';
+      }).join('');
+    }
+
+    function initSidebarDynamic() {
+      buildChecklist('locationFilters', CITIES, 'city');
+      buildChecklist('languageFilters', LANGUAGES, 'language');
+      buildPujaTypeList();
+    }
+
+    // ── Read filter values ─────────────────────────────────────────
+    function getFilterValues() {
+      const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(el => el.value);
+      const expRadio = document.querySelector('input[name="experience"]:checked');
+      return {
+        name:      (mainSearch.value || sidebarSearch.value || '').toLowerCase().trim(),
+        cities:    checked('city'),
+        languages: checked('language'),
+        experience: expRadio ? expRadio.value : 'any',
+        priceMin:  priceMin.value ? Number(priceMin.value) : null,
+        priceMax:  priceMax.value ? Number(priceMax.value) : null,
+        pujaTypes: checked('pujaType'),
+        sort:      sortSelect.value
+      };
+    }
+
+    // ── Filter logic ───────────────────────────────────────────────
+    function filterPandits() {
+      const f = getFilterValues();
+
+      filteredPandits = PC_DATA.pandits.filter(p => {
+        // Name search
+        if (f.name && !p.name.toLowerCase().includes(f.name) && !p.specialization.toLowerCase().includes(f.name)) return false;
+        // City
+        if (f.cities.length && !f.cities.includes(p.city)) return false;
+        // Language
+        if (f.languages.length && !f.languages.some(l => p.languages.includes(l))) return false;
+        // Experience
+        if (f.experience !== 'any') {
+          if (f.experience === '0-5'  && (p.experience < 0  || p.experience > 5))  return false;
+          if (f.experience === '5-15' && (p.experience < 5  || p.experience > 15)) return false;
+          if (f.experience === '15+'  && p.experience < 15)                         return false;
+        }
+        // Price
+        if (f.priceMin !== null && p.pricePerPuja < f.priceMin) return false;
+        if (f.priceMax !== null && p.pricePerPuja > f.priceMax) return false;
+        // Puja type
+        if (f.pujaTypes.length && !f.pujaTypes.some(pid => p.supportedPujas.includes(pid))) return false;
+        return true;
+      });
+
+      // Sort
+      if (f.sort === 'price-asc')  filteredPandits.sort((a,b) => a.pricePerPuja - b.pricePerPuja);
+      if (f.sort === 'price-desc') filteredPandits.sort((a,b) => b.pricePerPuja - a.pricePerPuja);
+      if (f.sort === 'rating')     filteredPandits.sort((a,b) => b.rating - a.rating);
+      if (f.sort === 'experience') filteredPandits.sort((a,b) => b.experience - a.experience);
+
+      renderPandits(filteredPandits);
+      renderActiveFilters(f);
+    }
+
+    // ── Render cards ───────────────────────────────────────────────
+    function renderPandits(list) {
+      countShown.textContent = list.length;
+      countTotal.textContent = PC_DATA.pandits.length;
+
+      if (!list.length) {
+        panditsGrid.innerHTML = '';
+        panditsGrid.style.display = 'none';
+        emptyState.style.display  = 'block';
+        return;
+      }
+
+      panditsGrid.style.display = '';
+      emptyState.style.display  = 'none';
+
+      panditsGrid.innerHTML = list.map(pandit => {
+        const pujaNames = pandit.supportedPujas.slice(0,3).map(pid => {
+          const puja = PC_DATA.pujas.find(p => p.id === pid);
+          return puja ? puja.name : pid;
+        });
+        const stars = '★'.repeat(Math.floor(pandit.rating)) + (pandit.rating % 1 >= 0.5 ? '½' : '') + '☆'.repeat(5 - Math.ceil(pandit.rating));
+        return `
+          <div class="pandit-card reveal" data-id="${pandit.id}">
+            ${pandit.featured ? '<span class="featured-ribbon">⭐ Featured</span>' : ''}
+            <div class="pandit-card-header">
+              <div class="pandit-avatar-placeholder">${pandit.initials}</div>
+              <div class="pandit-card-name">${pandit.name}</div>
+              <div class="pandit-specialization">${pandit.specialization}</div>
+              ${pandit.verified ? '<span class="badge badge-verified" style="position:relative;z-index:1;margin-top:6px"><i class="fa-solid fa-circle-check"></i> Verified</span>' : ''}
+            </div>
+            <div class="pandit-card-body">
+              <div class="pandit-info-row"><i class="fa-solid fa-location-dot"></i>${pandit.location}</div>
+              <div class="pandit-info-row">
+                <i class="fa-solid fa-star" style="color:var(--accent)"></i>
+                <span style="color:var(--accent);font-weight:700">${pandit.rating}</span>
+                <span style="color:var(--text-light)">(${pandit.totalReviews} reviews)</span>
+              </div>
+              <div class="pandit-info-row"><i class="fa-solid fa-briefcase"></i>${pandit.experience} Years Experience</div>
+              <div class="pandit-info-row"><i class="fa-solid fa-language"></i>${pandit.languages.slice(0,3).join(', ')}</div>
+              <div class="pandit-tags">
+                ${pujaNames.map(n => `<span class="pandit-tag">${n}</span>`).join('')}
+                ${pandit.supportedPujas.length > 3 ? `<span class="pandit-tag">+${pandit.supportedPujas.length - 3} more</span>` : ''}
+              </div>
+              <div class="pandit-price-row">
+                <div>
+                  <div class="pandit-price">₹${Number(pandit.pricePerPuja).toLocaleString('en-IN')}<small> / puja</small></div>
+                </div>
+                <span class="badge badge-verified"><i class="fa-solid fa-circle" style="font-size:0.5rem"></i> Available</span>
+              </div>
+            </div>
+            <div class="pandit-card-actions">
+              <a href="pandit-details.html?id=${pandit.id}" class="btn btn-outline btn-sm" style="flex:1;justify-content:center">
+                <i class="fa-solid fa-user"></i> View Profile
+              </a>
+              <a href="booking.html?pandit=${pandit.id}" class="btn btn-primary btn-sm" style="flex:1;justify-content:center">
+                <i class="fa-solid fa-calendar-plus"></i> Book Now
+              </a>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Re-trigger reveal for new cards
+      UI.initReveal();
+    }
+
+    // ── Active filter chips ────────────────────────────────────────
+    function renderActiveFilters(f) {
+      const chips = [];
+      if (f.name) chips.push({ label: `Name: "${f.name}"`, action: () => { mainSearch.value = ''; sidebarSearch.value = ''; filterPandits(); }});
+      f.cities.forEach(c    => chips.push({ label: `City: ${c}`,     action: () => { uncheckFilter('city', c);     filterPandits(); }}));
+      f.languages.forEach(l => chips.push({ label: `Lang: ${l}`,     action: () => { uncheckFilter('language', l); filterPandits(); }}));
+      if (f.experience !== 'any') chips.push({ label: `Exp: ${f.experience} yrs`, action: () => { document.querySelector('input[name="experience"][value="any"]').checked = true; filterPandits(); }});
+      if (f.priceMin !== null) chips.push({ label: `Min: ₹${f.priceMin}`, action: () => { priceMin.value = ''; filterPandits(); }});
+      if (f.priceMax !== null) chips.push({ label: `Max: ₹${f.priceMax}`, action: () => { priceMax.value = ''; filterPandits(); }});
+      f.pujaTypes.forEach(pid => {
+        const puja = PC_DATA.pujas.find(p => p.id === pid);
+        if (puja) chips.push({ label: `Puja: ${puja.name}`, action: () => { uncheckFilter('pujaType', pid); filterPandits(); }});
+      });
+
+      activeFilters.innerHTML = chips.map((ch, i) => `
+        <span class="filter-chip">
+          ${ch.label}
+          <button onclick="removeChip(${i})" title="Remove filter"><i class="fa-solid fa-xmark"></i></button>
+        </span>`).join('');
+
+      // Store chip actions globally so onclick can reach them
+      window._chipActions = chips.map(ch => ch.action);
+    }
+    window.removeChip = (i) => window._chipActions[i] && window._chipActions[i]();
+
+    function uncheckFilter(name, value) {
+      const el = document.querySelector(`input[name="${name}"][value="${value}"]`);
+      if (el) el.checked = false;
+    }
+
+    // ── Reset all filters ─────────────────────────────────────────
+    function resetFilters() {
+      mainSearch.value    = '';
+      sidebarSearch.value = '';
+      priceMin.value      = '';
+      priceMax.value      = '';
+      sortSelect.value    = '';
+      document.querySelectorAll('.filter-cb').forEach(cb => cb.checked = false);
+      document.querySelector('input[name="experience"][value="any"]').checked = true;
+      filterPandits();
+    }
+    window.resetFilters = resetFilters;
+
+    // ── URL param handling ─────────────────────────────────────────
+    function handleURLParams() {
+      const params = new URLSearchParams(window.location.search);
+      const city   = params.get('city');
+      const puja   = params.get('puja');
+
+      if (city) {
+        const cb = document.querySelector(`input[name="city"][value="${city}"]`);
+        if (cb) { cb.checked = true; }
+      }
+      if (puja) {
+        const cb = document.querySelector(`input[name="pujaType"][value="${puja}"]`);
+        if (cb) { cb.checked = true; }
+      }
+      if (city || puja) filterPandits();
+    }
+
+    // ── Debounce helper ───────────────────────────────────────────
+    function debounce(fn, delay = 300) {
+      return function (...args) {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    // ── Event Listeners ───────────────────────────────────────────
+    function bindEvents() {
+      mainSearch.addEventListener('input',    debounce(filterPandits));
+      sidebarSearch.addEventListener('input', debounce(filterPandits));
+      sortSelect.addEventListener('change',   filterPandits);
+      priceMin.addEventListener('input',      debounce(filterPandits));
+      priceMax.addEventListener('input',      debounce(filterPandits));
+      document.getElementById('applyFiltersBtn').addEventListener('click', filterPandits);
+      document.getElementById('clearAllBtn').addEventListener('click',    resetFilters);
+
+      // Live checkbox/radio updates
+      document.getElementById('locationFilters').addEventListener('change',    filterPandits);
+      document.getElementById('languageFilters').addEventListener('change',    filterPandits);
+      document.getElementById('experienceFilters').addEventListener('change',  filterPandits);
+      document.getElementById('pujaTypeFilters').addEventListener('change',    filterPandits);
+    }
+
+    // ── Boot ──────────────────────────────────────────────────────
+    function init() {
+      initSidebarDynamic();
+      bindEvents();
+      renderPandits(PC_DATA.pandits);       // initial full render
+      countTotal.textContent = PC_DATA.pandits.length;
+      countShown.textContent = PC_DATA.pandits.length;
+      handleURLParams();
+      UI.setActiveNav('pandits');
+    }
+
+    // app.js DOMContentLoaded already calls UI helpers; boot after it
+    document.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>

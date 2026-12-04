@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – PujaConnect</title>
+  <meta name="description" content="Join PujaConnect — Create your free account and book verified Pandits for sacred ceremonies." />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* ── Benefit bullets on left panel ── */
+    .auth-benefit-list {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0 0;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 340px;
+    }
+    .auth-benefit-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.88rem;
+    }
+    .auth-benefit-item:last-child { border-bottom: none; }
+    .auth-benefit-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .auth-benefit-text strong {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .auth-benefit-text span {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── Auth ornament ── */
+    .auth-ornament {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 22px;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-ornament::before,
+    .auth-ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.25);
+    }
+    .auth-ornament span {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+
+    /* ── Password field spacing ── */
+    .password-field .form-control { padding-right: 46px; }
+
+    /* ── Password strength indicator ── */
+    .strength-bar-wrap {
+      margin-top: 8px;
+      display: none;
+    }
+    .strength-bar-wrap.visible { display: block; }
+    .strength-bars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .strength-segment {
+      flex: 1;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border);
+      transition: background 0.35s ease;
+    }
+    .strength-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .strength-label.weak   { color: #dc2626; }
+    .strength-label.medium { color: #d97706; }
+    .strength-label.strong { color: #16a34a; }
+
+    /* ── General error box ── */
+    #regError {
+      display: none;
+      background: rgba(220,38,38,0.08);
+      border: 1.5px solid rgba(220,38,38,0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.86rem;
+      color: #dc2626;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    #regError.show { display: flex; align-items: center; gap: 8px; justify-content: center; }
+
+    /* ── Form row two-col ── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── Back links ── */
+    .auth-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      position: absolute;
+      top: 28px;
+      left: 32px;
+      z-index: 2;
+      transition: var(--transition);
+    }
+    .auth-back-home:hover { color: #fff; }
+    .auth-back-home-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      z-index: 2;
+      transition: var(--transition);
+    }
+    .auth-back-home-right:hover { color: var(--primary); }
+
+    /* ── Auth right scroll ── */
+    .auth-right {
+      padding-top: 80px;
+      padding-bottom: 60px;
+    }
+
+    /* ── Role selector label override for emoji icon ── */
+    .role-label .role-emoji {
+      font-size: 1.6rem;
+      line-height: 1;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PAGE LOADER ══ -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-logo">🕉 PujaConnect</div>
+    <div class="loader-spinner"></div>
+  </div>
+
+  <!-- ══ AUTH PAGE ══ -->
+  <main class="auth-page">
+
+    <!-- ── LEFT DECORATIVE PANEL ── -->
+    <div class="auth-left">
+      <!-- Back to home -->
+      <a href="index.html" class="auth-back-home">
+        <i class="fa-solid fa-arrow-left"></i> Home
+      </a>
+
+      <!-- Brand -->
+      <div class="auth-brand">
+        <div class="logo-icon">🕉</div>
+        <div class="logo-text">Puja<span>Connect</span></div>
+      </div>
+
+      <!-- Floating hands illustration -->
+      <div class="auth-illustration">
+        <span class="auth-illustration-icon">🙏</span>
+        <div class="auth-illustration-text">Join PujaConnect Today</div>
+
+        <div class="auth-ornament">
+          <span>✦ शुभम् भवतु ✦</span>
+        </div>
+
+        <p class="auth-illustration-sub">
+          Create your free account and connect with India's most trusted Pandits for every sacred ceremony
+        </p>
+      </div>
+
+      <!-- Benefit bullets -->
+      <ul class="auth-benefit-list">
+        <li class="auth-benefit-item">
+          <div class="auth-benefit-num">1</div>
+          <div class="auth-benefit-text">
+            <strong>Book Instantly</strong>
+            <span>Browse 500+ Pandits and confirm bookings in minutes</span>
+          </div>
+        </li>
+        <li class="auth-benefit-item">
+          <div class="auth-benefit-num">2</div>
+          <div class="auth-benefit-text">
+            <strong>Track Everything</strong>
+            <span>Manage all your bookings and puja history in one place</span>
+          </div>
+        </li>
+        <li class="auth-benefit-item">
+          <div class="auth-benefit-num">3</div>
+          <div class="auth-benefit-text">
+            <strong>100% Free to Join</strong>
+            <span>No sign-up fees — only pay when you book a puja service</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ── RIGHT FORM PANEL ── -->
+    <div class="auth-right">
+      <!-- Link to login -->
+      <a href="login.html" class="auth-back-home-right">
+        <i class="fa-solid fa-arrow-left"></i> Sign In
+      </a>
+
+      <div class="auth-form-container animate-fadeInRight">
+
+        <!-- Heading -->
+        <h1 class="auth-title">Create your Account</h1>
+        <p class="auth-subtitle">Join 50,000+ devotees — free forever</p>
+
+        <!-- Error Box -->
+        <div id="regError">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="regErrorMsg">Something went wrong. Please try again.</span>
+        </div>
+
+        <!-- Register Form -->
+        <form id="registerForm" novalidate>
+
+          <!-- Full Name -->
+          <div class="form-group">
+            <label class="form-label" for="regName">
+              <i class="fa-solid fa-user" style="color:var(--primary);margin-right:6px"></i>Full Name
+            </label>
+            <input
+              type="text"
+              id="regName"
+              class="form-control"
+              placeholder="e.g. Priya Sharma"
+              autocomplete="name"
+              required
+            />
+            <div class="form-error" id="nameErr">Please enter your full name (min 3 characters).</div>
+          </div>
+
+          <!-- Email + Phone row -->
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="regEmail">
+                <i class="fa-solid fa-envelope" style="color:var(--primary);margin-right:6px"></i>Email
+              </label>
+              <input
+                type="email"
+                id="regEmail"
+                class="form-control"
+                placeholder="your@email.com"
+                autocomplete="email"
+                required
+              />
+              <div class="form-error" id="emailErr">Valid email required.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regPhone">
+                <i class="fa-solid fa-mobile-screen" style="color:var(--primary);margin-right:6px"></i>Mobile
+              </label>
+              <input
+                type="tel"
+                id="regPhone"
+                class="form-control"
+                placeholder="10-digit number"
+                autocomplete="tel"
+                maxlength="10"
+                required
+              />
+              <div class="form-error" id="phoneErr">Enter valid 10-digit Indian mobile number.</div>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label" for="regPassword">
+              <i class="fa-solid fa-lock" style="color:var(--primary);margin-right:6px"></i>Password
+            </label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="regPassword"
+                class="form-control"
+                placeholder="Min 6 characters"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="pwToggle1" title="Toggle password visibility">
+                <i class="fa-regular fa-eye" id="pwIcon1"></i>
+              </button>
+            </div>
+            <div class="form-error" id="passErr">Password must be at least 6 characters.</div>
+            <!-- Strength indicator -->
+            <div class="strength-bar-wrap" id="strengthWrap">
+              <div class="strength-bars">
+                <div class="strength-segment" id="seg1"></div>
+                <div class="strength-segment" id="seg2"></div>
+                <div class="strength-segment" id="seg3"></div>
+                <div class="strength-segment" id="seg4"></div>
+              </div>
+              <span class="strength-label" id="strengthLabel"></span>
+            </div>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label class="form-label" for="regConfirm">
+              <i class="fa-solid fa-lock-open" style="color:var(--primary);margin-right:6px"></i>Confirm Password
+            </label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="regConfirm"
+                class="form-control"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="pwToggle2" title="Toggle confirm password">
+                <i class="fa-regular fa-eye" id="pwIcon2"></i>
+              </button>
+            </div>
+            <div class="form-error" id="confirmErr">Passwords do not match.</div>
+          </div>
+
+          <!-- Role selector -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fa-solid fa-user-tag" style="color:var(--primary);margin-right:6px"></i>I am a…
+            </label>
+            <div class="role-selector">
+              <div class="role-option">
+                <input type="radio" name="role" id="roleUser" value="user" checked />
+                <label class="role-label" for="roleUser">
+                  <span class="role-emoji">👤</span>
+                  <span>User</span>
+                  <small style="font-size:0.7rem;color:var(--text-light);font-weight:400">Book Pujas</small>
+                </label>
+              </div>
+              <div class="role-option">
+                <input type="radio" name="role" id="rolePandit" value="pandit" />
+                <label class="role-label" for="rolePandit">
+                  <span class="role-emoji">🙏</span>
+                  <span>Pandit</span>
+                  <small style="font-size:0.7rem;color:var(--text-light);font-weight:400">Offer Services</small>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:14px 28px;" id="regBtn">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Create Account</span>
+          </button>
+        </form>
+
+        <!-- Terms note -->
+        <p style="font-size:0.75rem;color:var(--text-light);text-align:center;margin-top:14px;line-height:1.6">
+          By creating an account, you agree to our
+          <a href="#" style="color:var(--primary)">Terms of Service</a> &amp;
+          <a href="#" style="color:var(--primary)">Privacy Policy</a>
+        </p>
+
+        <!-- Switch to login -->
+        <div class="auth-link">
+          Already have an account? <a href="login.html">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared JS -->
+  <script src="js/app.js"></script>
+
+  <script>
+    /* ══════════════════════════════════════════
+       REGISTER PAGE — Inline JavaScript
+    ══════════════════════════════════════════ */
+
+    // ── Guard: redirect if already logged in ──
+    (function checkAuth() {
+      const user = LS.get(LS.keys.currentUser);
+      if (user) redirectByRole(user.role);
+    })();
+
+    function redirectByRole(role) {
+      const map = {
+        user:   'user-dashboard.html',
+        pandit: 'pandit-dashboard.html',
+        admin:  'admin-dashboard.html'
+      };
+      window.location.href = map[role] || 'user-dashboard.html';
+    }
+
+    // ── Password toggles ──
+    function initPwToggle(toggleId, inputId, iconId) {
+      document.getElementById(toggleId).addEventListener('click', () => {
+        const inp  = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        const show = inp.type === 'password';
+        inp.type   = show ? 'text' : 'password';
+        icon.className = show ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+      });
+    }
+    initPwToggle('pwToggle1', 'regPassword', 'pwIcon1');
+    initPwToggle('pwToggle2', 'regConfirm',  'pwIcon2');
+
+    // ── Password strength ──
+    const strengthColors = {
+      0: null,
+      1: '#dc2626',
+      2: '#d97706',
+      3: '#16a34a',
+      4: '#16a34a'
+    };
+
+    function getStrength(pw) {
+      if (!pw) return 0;
+      let score = 0;
+      if (pw.length >= 6)  score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw) || /\d/.test(pw)) score++;
+      return Math.min(score, 4);
+    }
+
+    function renderStrength(pw) {
+      const wrap  = document.getElementById('strengthWrap');
+      const label = document.getElementById('strengthLabel');
+      const segs  = [
+        document.getElementById('seg1'),
+        document.getElementById('seg2'),
+        document.getElementById('seg3'),
+        document.getElementById('seg4')
+      ];
+
+      if (!pw) {
+        wrap.classList.remove('visible');
+        return;
+      }
+      wrap.classList.add('visible');
+
+      const score = getStrength(pw);
+      const color = strengthColors[score];
+      const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const classes = ['', 'weak', 'medium', 'medium', 'strong'];
+
+      segs.forEach((seg, i) => {
+        seg.style.background = i < score ? color : 'var(--border)';
+      });
+
+      label.textContent = labels[score];
+      label.className   = `strength-label ${classes[score]}`;
+    }
+
+    document.getElementById('regPassword').addEventListener('input', function() {
+      renderStrength(this.value);
+    });
+
+    // ── Error helpers ──
+    function showError(msg) {
+      const box = document.getElementById('regError');
+      document.getElementById('regErrorMsg').textContent = msg;
+      box.classList.add('show');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function hideError() {
+      document.getElementById('regError').classList.remove('show');
+    }
+
+    function setFieldError(inputId, errId, isError) {
+      const inp = document.getElementById(inputId);
+      const err = document.getElementById(errId);
+      inp.classList.toggle('error', isError);
+      err.classList.toggle('show', isError);
+      return !isError;
+    }
+
+    // ── Form submission ──
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      hideError();
+
+      const nameEl    = document.getElementById('regName');
+      const emailEl   = document.getElementById('regEmail');
+      const phoneEl   = document.getElementById('regPhone');
+      const passEl    = document.getElementById('regPassword');
+      const confirmEl = document.getElementById('regConfirm');
+      const role      = document.querySelector('input[name="role"]:checked').value;
+
+      const name    = nameEl.value.trim();
+      const email   = emailEl.value.trim();
+      const phone   = phoneEl.value.replace(/\D/g, '');
+      const pass    = passEl.value;
+      const confirm = confirmEl.value;
+
+      let valid = true;
+
+      // Validate name
+      if (!name || name.length < 3) {
+        valid = false;
+        nameEl.classList.add('error');
+        document.getElementById('nameErr').classList.add('show');
+      } else {
+        nameEl.classList.remove('error');
+        document.getElementById('nameErr').classList.remove('show');
+      }
+
+      // Validate email
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        valid = false;
+        emailEl.classList.add('error');
+        document.getElementById('emailErr').classList.add('show');
+      } else {
+        emailEl.classList.remove('error');
+        document.getElementById('emailErr').classList.remove('show');
+      }
+
+      // Validate phone
+      if (!phone || phone.length !== 10 || !/^[6-9]/.test(phone)) {
+        valid = false;
+        phoneEl.classList.add('error');
+        document.getElementById('phoneErr').classList.add('show');
+      } else {
+        phoneEl.classList.remove('error');
+        document.getElementById('phoneErr').classList.remove('show');
+      }
+
+      // Validate password
+      if (!pass || pass.length < 6) {
+        valid = false;
+        passEl.classList.add('error');
+        document.getElementById('passErr').classList.add('show');
+      } else {
+        passEl.classList.remove('error');
+        document.getElementById('passErr').classList.remove('show');
+      }
+
+      // Validate confirm password
+      if (pass !== confirm) {
+        valid = false;
+        confirmEl.classList.add('error');
+        document.getElementById('confirmErr').classList.add('show');
+      } else {
+        confirmEl.classList.remove('error');
+        document.getElementById('confirmErr').classList.remove('show');
+      }
+
+      if (!valid) return;
+
+      // Check email not already registered
+      const existingUsers = LS.get(LS.keys.users) || [];
+      const alreadyExists = existingUsers.some(u => u.email.toLowerCase() === email.toLowerCase());
+      if (alreadyExists) {
+        showError('This email is already registered. Please sign in instead.');
+        emailEl.classList.add('error');
+        return;
+      }
+
+      // Loading state
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Creating account…</span>';
+
+      setTimeout(() => {
+        // Build new user object
+        const newUser = {
+          id:       'u' + Date.now(),
+          name:     name,
+          email:    email,
+          phone:    phone,
+          password: pass,
+          role:     role,
+          joinDate: new Date().toISOString().split('T')[0]
+        };
+
+        // Save to LocalStorage
+        const users = LS.get(LS.keys.users) || [];
+        users.push(newUser);
+        LS.set(LS.keys.users, users);
+
+        // Auto-login
+        LS.set(LS.keys.currentUser, newUser);
+
+        // Success toast + redirect
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Account Created!</span>';
+        UI.toast(`Welcome to PujaConnect, ${name}! 🙏 Your account is ready.`, 'success', '🎉 Registration Successful');
+
+        setTimeout(() => redirectByRole(role), 1200);
+      }, 800);
+    });
+
+    // ── Clear global error on any input ──
+    document.querySelectorAll('#registerForm input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        hideError();
+        inp.classList.remove('error');
+        const errId = inp.id.replace('reg', '').toLowerCase() + 'Err';
+        const errEl = document.getElementById(errId);
+        if (errEl) errEl.classList.remove('show');
+      });
+    });
+  </script>
+</body>
+</html>

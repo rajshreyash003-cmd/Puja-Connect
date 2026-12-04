@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pandit Profile – PujaConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .profile-layout { display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start; margin-top:32px; }
+    .profile-main-card { background:var(--white); border-radius:var(--radius-md); border:1px solid var(--border); box-shadow:var(--shadow-sm); overflow:hidden; }
+    .profile-action-card { background:var(--white); border-radius:var(--radius-md); border:1px solid var(--border); box-shadow:var(--shadow-md); overflow:hidden; position:sticky; top:88px; }
+    .rating-bar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+    .rating-bar-label { font-size:0.82rem; color:var(--text-muted); width:24px; text-align:right; }
+    .rating-bar-track { flex:1; height:8px; background:var(--border); border-radius:50px; overflow:hidden; }
+    .rating-bar-fill { height:100%; background:linear-gradient(to right, var(--accent), var(--primary)); border-radius:50px; transition:width 1s ease; }
+    .rating-bar-count { font-size:0.78rem; color:var(--text-muted); width:30px; }
+    @media(max-width:900px){ .profile-layout{grid-template-columns:1fr;} .profile-action-card{position:static;} .profile-hero-content{flex-direction:column;align-items:center;text-align:center;} .profile-hero-tags,.profile-hero-meta{justify-content:center;} }
+  </style>
+</head>
+<body>
+
+<div id="pageLoader" class="page-loader">
+  <div class="loader-logo">🕉 PujaConnect</div>
+  <div class="loader-spinner"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">🕉</div>
+      <div class="logo-text">Puja<span>Connect</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link" data-page="home">Home</a>
+      <a href="pandits.html" class="nav-link active" data-page="pandits">Find Pandit</a>
+      <a href="pujas.html" class="nav-link" data-page="pujas">Explore Puja</a>
+      <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+    </div>
+    <div class="nav-actions" id="navActions"></div>
+    <button class="nav-toggle" id="navToggle"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-panel">
+    <a href="index.html" class="mobile-nav-link">🏠 Home</a>
+    <a href="pandits.html" class="mobile-nav-link active">🙏 Find Pandit</a>
+    <a href="pujas.html" class="mobile-nav-link">🔥 Explore Puja</a>
+    <div class="mobile-nav-divider"></div>
+    <div id="mobileNavActions"></div>
+  </div>
+</div>
+
+<!-- Profile Hero -->
+<section class="profile-hero" id="profileHero">
+  <div class="container">
+    <div class="profile-hero-content" id="profileHeroContent">
+      <div style="text-align:center;color:rgba(255,255,255,0.5);padding:40px 0">Loading profile...</div>
+    </div>
+    <nav class="breadcrumb" style="margin-top:20px">
+      <a href="index.html" class="breadcrumb-item">Home</a>
+      <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+      <a href="pandits.html" class="breadcrumb-item">Find Pandit</a>
+      <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+      <span class="breadcrumb-item active" id="breadcrumbName">Pandit Profile</span>
+    </nav>
+  </div>
+</section>
+
+<!-- Main Content -->
+<main class="section" style="padding-top:0">
+  <div class="container">
+    <div class="profile-layout">
+
+      <!-- Main Profile Card -->
+      <div>
+        <!-- Tabs -->
+        <div class="tab-nav" style="margin-bottom:24px">
+          <button class="tab-btn active" data-tab="about">About</button>
+          <button class="tab-btn" data-tab="services">Services</button>
+          <button class="tab-btn" data-tab="availability">Availability</button>
+          <button class="tab-btn" data-tab="reviews">Reviews</button>
+        </div>
+
+        <!-- About Tab -->
+        <div id="tab-about" class="tab-panel active">
+          <div class="profile-main-card">
+            <div style="padding:28px">
+              <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:16px;font-size:1.2rem">
+                <i class="fa-solid fa-scroll" style="color:var(--primary);margin-right:8px"></i>Biography
+              </h3>
+              <p id="panditBio" style="font-size:0.92rem;color:var(--text-muted);line-height:1.9"></p>
+            </div>
+            <div style="border-top:1px solid var(--border);padding:28px">
+              <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:20px;font-size:1.2rem">
+                <i class="fa-solid fa-circle-info" style="color:var(--primary);margin-right:8px"></i>Details
+              </h3>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" id="panditDetails"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Services Tab -->
+        <div id="tab-services" class="tab-panel">
+          <div class="profile-main-card">
+            <div style="padding:28px">
+              <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:20px;font-size:1.2rem">
+                <i class="fa-solid fa-fire-flame-curved" style="color:var(--primary);margin-right:8px"></i>Puja Services Offered
+              </h3>
+              <div style="display:flex;flex-direction:column;gap:14px" id="panditServices"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability Tab -->
+        <div id="tab-availability" class="tab-panel">
+          <div class="profile-main-card">
+            <div style="padding:28px">
+              <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:20px;font-size:1.2rem">
+                <i class="fa-regular fa-calendar" style="color:var(--primary);margin-right:8px"></i>Weekly Availability
+              </h3>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px" id="availDays"></div>
+              <h4 style="font-family:var(--font-heading);color:var(--text);margin-bottom:16px;font-size:1rem">Available Time Slots</h4>
+              <div class="time-slots-grid" id="availSlots"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews Tab -->
+        <div id="tab-reviews" class="tab-panel">
+          <div class="profile-main-card">
+            <div style="padding:28px">
+              <h3 style="font-family:var(--font-heading);color:var(--text);margin-bottom:20px;font-size:1.2rem">
+                <i class="fa-solid fa-star" style="color:var(--accent);margin-right:8px"></i>Customer Reviews
+              </h3>
+              <div style="display:flex;gap:28px;margin-bottom:28px;flex-wrap:wrap">
+                <div style="text-align:center;min-width:100px">
+                  <div style="font-family:var(--font-heading);font-size:3.5rem;font-weight:800;color:var(--primary)" id="avgRating">-</div>
+                  <div style="color:var(--accent);font-size:1.2rem;letter-spacing:2px" id="avgStars"></div>
+                  <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px" id="totalReviews">0 reviews</div>
+                </div>
+                <div style="flex:1;min-width:200px" id="ratingBars"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px" id="reviewsList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Action Card -->
+      <div class="profile-action-card">
+        <!-- Price Header -->
+        <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));padding:20px 24px">
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.75);margin-bottom:4px">Starting from</div>
+          <div style="font-family:var(--font-heading);font-size:2rem;font-weight:700;color:var(--white)" id="actionPrice">₹—</div>
+          <div style="font-size:0.8rem;color:rgba(255,255,255,0.7)">per puja ceremony</div>
+        </div>
+        <div style="padding:20px">
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text-muted)">
+              <i class="fa-solid fa-circle-check" style="color:#16a34a"></i>Instant booking confirmation
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text-muted)">
+              <i class="fa-solid fa-circle-check" style="color:#16a34a"></i>Verified & background-checked
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text-muted)">
+              <i class="fa-solid fa-circle-check" style="color:#16a34a"></i>Transparent pricing
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:var(--text-muted)">
+              <i class="fa-solid fa-circle-check" style="color:#16a34a"></i>Free cancellation (24hr)
+            </div>
+          </div>
+
+          <!-- Quick Book Form -->
+          <div style="background:var(--bg);border-radius:var(--radius-sm);padding:16px;border:1px solid var(--border);margin-bottom:16px">
+            <div style="font-size:0.82rem;font-weight:700;color:var(--text);margin-bottom:12px">Quick Book</div>
+            <div class="form-group" style="margin-bottom:12px">
+              <select class="form-control" id="quickPuja" style="font-size:0.85rem"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <input type="date" class="form-control" id="quickDate" style="font-size:0.85rem">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <select class="form-control" id="quickTime" style="font-size:0.85rem">
+                <option value="">Select Time Slot</option>
+                <option>06:00 AM</option><option>07:00 AM</option><option>08:00 AM</option>
+                <option>09:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+                <option>12:00 PM</option><option>02:00 PM</option><option>04:00 PM</option><option>06:00 PM</option>
+              </select>
+            </div>
+          </div>
+
+          <a href="#" class="btn btn-gold btn-lg" id="bookBtn" style="width:100%;justify-content:center;margin-bottom:10px">
+            <i class="fa-solid fa-calendar-plus"></i> Book This Pandit
+          </a>
+          <button class="btn btn-outline" style="width:100%;justify-content:center;font-size:0.85rem" onclick="navigator.share ? navigator.share({title:'PujaConnect',text:'Check out this Pandit!',url:window.location.href}) : UI.toast('Link copied!','success')">
+            <i class="fa-solid fa-share-nodes"></i> Share Profile
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="cta-title">Ready to Book a Sacred Ceremony?</h2>
+    <p class="cta-subtitle">Connect with verified Pandits across India for any Hindu ritual.</p>
+    <div class="cta-actions">
+      <a href="pandits.html" class="btn btn-outline-white btn-lg"><i class="fa-solid fa-users"></i> Browse Pandits</a>
+      <a href="pujas.html" class="btn btn-gold btn-lg"><i class="fa-solid fa-fire-flame-curved"></i> Explore Pujas</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><div class="logo-icon">🕉</div><div class="logo-text">Puja<span>Connect</span></div></div>
+        <p class="footer-tagline">India's most trusted platform for verified Pandits and sacred Hindu ceremonies.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Home</a></li>
+          <li><a href="pandits.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Find Pandit</a></li>
+          <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Explore Pujas</a></li>
+          <li><a href="booking.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Book Now</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Popular Pujas</h4>
+        <ul class="footer-links">
+          <li><a href="pujas.html?id=p001" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Satyanarayan Katha</a></li>
+          <li><a href="pujas.html?id=p002" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Griha Pravesh</a></li>
+          <li><a href="pujas.html?id=p004" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Rudrabhishek</a></li>
+          <li><a href="pujas.html?id=p008" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Vivah Puja</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Contact Us</h4>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-location-dot"></i></div><div class="footer-contact-text">Mumbai, Maharashtra, India</div></div>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-phone"></i></div><div class="footer-contact-text">+91 98765 00000</div></div>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-envelope"></i></div><div class="footer-contact-text">info@pujaconnect.com</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center">
+      <p class="footer-copy">© 2026 <span>PujaConnect</span>. All rights reserved. 🕉</p>
+      <div class="footer-bottom-links">
+        <a href="#" class="footer-bottom-link">Privacy Policy</a>
+        <a href="#" class="footer-bottom-link">Terms of Use</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const panditId = params.get('id');
+
+  if (!panditId) { window.location.href = 'pandits.html'; return; }
+
+  const pandit = PC_DATA.pandits.find(p => p.id === panditId);
+  if (!pandit) { window.location.href = 'pandits.html'; return; }
+
+  // Merge with any stored profile data
+  const stored = (LS.get('pc_pandit_profiles') || {})[panditId] || {};
+  const p = { ...pandit, ...stored };
+
+  document.title = `${p.name} – PujaConnect`;
+  document.getElementById('breadcrumbName').textContent = p.name;
+
+  // ---- HERO ----
+  document.getElementById('profileHeroContent').innerHTML = `
+    <div class="profile-hero-avatar-placeholder">${p.initials}</div>
+    <div class="profile-hero-info">
+      <h1 class="profile-hero-name">${p.name}</h1>
+      <div class="profile-hero-tags">
+        ${p.verified ? '<span class="badge badge-verified" style="background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:#86efac"><i class="fa-solid fa-circle-check"></i> Verified Pandit</span>' : ''}
+        <span class="badge" style="background:rgba(212,166,74,0.2);border-color:rgba(212,166,74,0.4);color:var(--accent-light)">
+          <i class="fa-solid fa-award"></i> ${p.experience} Years Experience
+        </span>
+        <span class="badge" style="background:rgba(232,117,24,0.2);border-color:rgba(232,117,24,0.4);color:rgba(255,255,255,0.9)">
+          <i class="fa-solid fa-fire-flame-curved"></i> ${p.specialization}
+        </span>
+      </div>
+      <div class="profile-hero-meta">
+        <div class="profile-hero-meta-item"><i class="fa-solid fa-location-dot"></i>${p.location}</div>
+        <div class="profile-hero-meta-item"><i class="fa-solid fa-star" style="color:var(--accent)"></i>${p.rating} Rating (${p.totalReviews} reviews)</div>
+        <div class="profile-hero-meta-item"><i class="fa-solid fa-language"></i>${p.languages.join(', ')}</div>
+        <div class="profile-hero-meta-item"><i class="fa-solid fa-fire-flame-curved"></i>${p.supportedPujas.length} Puja Services</div>
+      </div>
+    </div>`;
+
+  // ---- Price ----
+  document.getElementById('actionPrice').textContent = UI.currency(p.pricePerPuja);
+
+  // ---- Book btn ----
+  document.getElementById('bookBtn').href = `booking.html?pandit=${p.id}`;
+  document.getElementById('bookBtn').addEventListener('click', (e) => {
+    const puja = document.getElementById('quickPuja').value;
+    const date = document.getElementById('quickDate').value;
+    const time = document.getElementById('quickTime').value;
+    const params = new URLSearchParams({ pandit: p.id });
+    if (puja) params.set('puja', puja);
+    if (date) params.set('date', date);
+    if (time) params.set('time', time);
+    e.preventDefault();
+    window.location.href = 'booking.html?' + params.toString();
+  });
+
+  // Set min date
+  document.getElementById('quickDate').min = new Date().toISOString().split('T')[0];
+
+  // ---- Quick puja select ----
+  const quickPuja = document.getElementById('quickPuja');
+  quickPuja.innerHTML = '<option value="">Select Puja</option>' +
+    p.supportedPujas.map(pid => {
+      const puja = PC_DATA.pujas.find(x => x.id === pid);
+      return puja ? `<option value="${pid}">${puja.name}</option>` : '';
+    }).join('');
+
+  // ---- ABOUT TAB ----
+  document.getElementById('panditBio').textContent = p.bio;
+  document.getElementById('panditDetails').innerHTML = [
+    ['fa-location-dot','Location', p.location],
+    ['fa-phone','Contact', `+91 ${p.phone ? p.phone.replace('+91','').trim().replace(/\s/g,'').replace(/(\d{5})(\d{5})/,'$1 ×××××') : '98765 ×××××'}`],
+    ['fa-language','Languages', p.languages.join(', ')],
+    ['fa-briefcase','Experience', `${p.experience} Years`],
+    ['fa-graduation-cap','Specialization', p.specialization],
+    ['fa-calendar-check','Available Days', (p.availableDays || []).join(', ')],
+    ['fa-fire-flame-curved','Pujas Offered', `${p.supportedPujas.length} Services`],
+    ['fa-star','Rating', `${p.rating} / 5.0 ⭐`],
+  ].map(([icon, label, value]) => `
+    <div style="background:var(--bg);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+        <i class="fa-solid fa-${icon}" style="color:var(--primary);font-size:0.85rem;width:14px"></i>
+        <span style="font-size:0.72rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">${label}</span>
+      </div>
+      <div style="font-size:0.9rem;font-weight:600;color:var(--text)">${value}</div>
+    </div>`).join('');
+
+  // ---- SERVICES TAB ----
+  document.getElementById('panditServices').innerHTML = p.supportedPujas.map(pid => {
+    const puja = PC_DATA.pujas.find(x => x.id === pid);
+    if (!puja) return '';
+    const emoji = puja.emoji || '🙏';
+    return `
+      <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--bg);border-radius:var(--radius-sm);border:1px solid var(--border);transition:var(--transition)" onmouseover="this.style.borderColor='rgba(232,117,24,0.3)'" onmouseout="this.style.borderColor='var(--border)'">
+        <div style="width:52px;height:52px;border-radius:12px;background:${PUJA_GRADIENTS[puja.category]||PUJA_GRADIENTS.default};display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">${emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;color:var(--text);margin-bottom:2px">${puja.name}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted)">${puja.duration} • ${puja.category}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:0.95rem;font-weight:700;color:var(--primary)">${UI.currency(p.pricePerPuja)}</div>
+          <a href="booking.html?pandit=${p.id}&puja=${puja.id}" class="btn btn-primary btn-sm" style="margin-top:6px;padding:4px 12px;font-size:0.75rem">Book</a>
+        </div>
+      </div>`;
+  }).join('');
+
+  // ---- AVAILABILITY TAB ----
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  document.getElementById('availDays').innerHTML = days.map(d => {
+    const avail = (p.availableDays || []).includes(d);
+    return `<span style="padding:8px 18px;border-radius:50px;font-size:0.85rem;font-weight:600;border:1.5px solid ${avail?'rgba(34,197,94,0.4)':'var(--border)'};background:${avail?'rgba(34,197,94,0.08)':'var(--bg)'};color:${avail?'#16a34a':'var(--text-muted)'}">
+      ${avail?'✓':''} ${d}
+    </span>`;
+  }).join('');
+
+  const slots = ['06:00 AM','07:00 AM','08:00 AM','09:00 AM','10:00 AM','11:00 AM','12:00 PM','02:00 PM','04:00 PM','06:00 PM'];
+  document.getElementById('availSlots').innerHTML = slots.map(s => `<span class="time-slot">${s}</span>`).join('');
+
+  // ---- REVIEWS TAB ----
+  const reviews = PC_DATA.reviews.filter(r => r.panditId === p.id);
+  document.getElementById('avgRating').textContent = p.rating;
+  document.getElementById('avgStars').textContent = '★'.repeat(Math.round(p.rating));
+  document.getElementById('totalReviews').textContent = `${p.totalReviews} reviews`;
+
+  // Rating bars
+  const counts = [5,4,3,2,1].map(star => reviews.filter(r => Math.round(r.rating) === star).length);
+  const maxCount = Math.max(...counts, 1);
+  document.getElementById('ratingBars').innerHTML = [5,4,3,2,1].map((star, i) => `
+    <div class="rating-bar">
+      <div class="rating-bar-label">${star}★</div>
+      <div class="rating-bar-track"><div class="rating-bar-fill" style="width:${(counts[i]/maxCount)*100}%"></div></div>
+      <div class="rating-bar-count">${counts[i]}</div>
+    </div>`).join('');
+
+  if (reviews.length > 0) {
+    document.getElementById('reviewsList').innerHTML = reviews.map(r => `
+      <div class="review-item">
+        <div class="review-header">
+          <div class="review-author-info">
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0">
+              ${r.userName.charAt(0)}
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--text)">${r.userName}</div>
+              <div style="font-size:0.75rem;color:var(--text-muted)">${r.puja}</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="color:var(--accent);font-size:0.9rem">${'★'.repeat(r.rating)}</div>
+            <div class="review-date">${UI.formatDate(r.date)}</div>
+          </div>
+        </div>
+        <p class="review-text">"${r.text}"</p>
+      </div>`).join('');
+  } else {
+    document.getElementById('reviewsList').innerHTML = `<div class="empty-state" style="padding:30px 0"><span class="empty-icon" style="font-size:2.5rem">💬</span><p class="empty-text">No reviews yet. Be the first to book and review!</p></div>`;
+  }
+
+  // ---- TABS ----
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+})();
+</script>
+</body>
+</html>
+

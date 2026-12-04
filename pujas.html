@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Puja Services – PujaConnect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cat-filter-bar { background:var(--white); border-bottom:1px solid var(--border); padding:16px 0; position:sticky; top:72px; z-index:100; box-shadow:var(--shadow-sm); }
+    .cat-pills { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+    .cat-pills::-webkit-scrollbar { height:3px; }
+    .cat-pills::-webkit-scrollbar-thumb { background:var(--primary); border-radius:10px; }
+    .cat-pill { flex-shrink:0; padding:8px 20px; border-radius:50px; font-size:0.85rem; font-weight:600; cursor:pointer; border:1.5px solid var(--border); background:var(--bg); color:var(--text-muted); transition:var(--transition); }
+    .cat-pill:hover { border-color:var(--primary); color:var(--primary); }
+    .cat-pill.active { background:var(--primary); border-color:var(--primary); color:var(--white); box-shadow:0 4px 14px rgba(232,117,24,0.35); }
+    .pujas-layout { display:grid; grid-template-columns:260px 1fr; gap:28px; align-items:start; }
+    .puja-detail-samagri { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .samagri-tag { background:var(--bg-alt); border:1px solid var(--border); color:var(--text-muted); font-size:0.78rem; padding:4px 12px; border-radius:50px; }
+    @media(max-width:900px){ .pujas-layout{grid-template-columns:1fr;} .filter-sidebar{display:none;} }
+  </style>
+</head>
+<body>
+
+<div id="pageLoader" class="page-loader">
+  <div class="loader-logo">🕉 PujaConnect</div>
+  <div class="loader-spinner"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="container nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">🕉</div>
+      <div class="logo-text">Puja<span>Connect</span></div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link" data-page="home">Home</a>
+      <a href="pandits.html" class="nav-link" data-page="pandits">Find Pandit</a>
+      <a href="pujas.html" class="nav-link active" data-page="pujas">Explore Puja</a>
+      <a href="index.html#how-it-works" class="nav-link">How It Works</a>
+      <a href="index.html#about" class="nav-link">About</a>
+    </div>
+    <div class="nav-actions" id="navActions"></div>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-panel">
+    <a href="index.html" class="mobile-nav-link" data-page="home">🏠 Home</a>
+    <a href="pandits.html" class="mobile-nav-link" data-page="pandits">🙏 Find Pandit</a>
+    <a href="pujas.html" class="mobile-nav-link active" data-page="pujas">🔥 Explore Puja</a>
+    <a href="index.html#how-it-works" class="mobile-nav-link">❓ How It Works</a>
+    <div class="mobile-nav-divider"></div>
+    <div id="mobileNavActions"></div>
+  </div>
+</div>
+
+<!-- Page Hero -->
+<section class="page-hero">
+  <div class="container">
+    <span class="section-tag" style="background:rgba(212,166,74,0.18);border-color:rgba(212,166,74,0.4);color:var(--accent-light)">Sacred Ceremonies</span>
+    <h1 class="page-hero-title">Explore Sacred<br><span style="color:var(--accent-light)">Puja Services</span></h1>
+    <p class="page-hero-subtitle">Find the perfect ritual for every sacred occasion — from daily worship to life's biggest milestones</p>
+    <nav class="breadcrumb">
+      <a href="index.html" class="breadcrumb-item">Home</a>
+      <span class="breadcrumb-sep"><i class="fa-solid fa-chevron-right"></i></span>
+      <span class="breadcrumb-item active">Explore Puja</span>
+    </nav>
+  </div>
+</section>
+
+<!-- Category Filter Bar -->
+<div class="cat-filter-bar">
+  <div class="container">
+    <div class="cat-pills" id="catPills"></div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<main class="section" style="padding-top:40px">
+  <div class="container">
+    <div class="pujas-layout">
+
+      <!-- Filter Sidebar -->
+      <aside class="filter-sidebar">
+        <div class="filter-heading">
+          Filters
+          <span class="filter-clear" id="clearFilters">Clear All</span>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-label"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary)"></i> Search Puja</span>
+          <div style="position:relative">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-size:0.85rem"></i>
+            <input type="text" class="form-control" id="pujaSearch" placeholder="Search puja name..." style="padding-left:36px">
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-label"><i class="fa-solid fa-home" style="color:var(--primary)"></i> Location Type</span>
+          <div class="filter-check-list">
+            <label class="filter-check-item"><input type="checkbox" class="loc-filter" value="home"> <span class="filter-check-label">🏠 Home Ceremony</span></label>
+            <label class="filter-check-item"><input type="checkbox" class="loc-filter" value="temple"> <span class="filter-check-label">🛕 Temple Ceremony</span></label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-label"><i class="fa-regular fa-clock" style="color:var(--primary)"></i> Duration</span>
+          <div class="filter-check-list">
+            <label class="filter-check-item"><input type="checkbox" class="dur-filter" value="short"> <span class="filter-check-label">Short (1–2 hrs)</span></label>
+            <label class="filter-check-item"><input type="checkbox" class="dur-filter" value="medium"> <span class="filter-check-label">Medium (2–4 hrs)</span></label>
+            <label class="filter-check-item"><input type="checkbox" class="dur-filter" value="long"> <span class="filter-check-label">Long (4+ hrs)</span></label>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <span class="filter-label"><i class="fa-solid fa-indian-rupee-sign" style="color:var(--primary)"></i> Starting Price</span>
+          <div class="filter-check-list">
+            <label class="filter-check-item"><input type="radio" name="priceFilter" value="all" checked> <span class="filter-check-label">Any price</span></label>
+            <label class="filter-check-item"><input type="radio" name="priceFilter" value="low"> <span class="filter-check-label">Under ₹2,000</span></label>
+            <label class="filter-check-item"><input type="radio" name="priceFilter" value="mid"> <span class="filter-check-label">₹2,000 – ₹5,000</span></label>
+            <label class="filter-check-item"><input type="radio" name="priceFilter" value="high"> <span class="filter-check-label">Above ₹5,000</span></label>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px" id="applyFilters">
+          <i class="fa-solid fa-filter"></i> Apply Filters
+        </button>
+      </aside>
+
+      <!-- Puja Grid -->
+      <div>
+        <div class="search-sort-bar" style="margin-bottom:24px">
+          <div class="search-input-wrap" style="flex:1;position:relative">
+            <i class="fa-solid fa-magnifying-glass" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary)"></i>
+            <input type="text" id="pujaSearchMain" placeholder="Search pujas..." style="width:100%;padding:10px 14px 10px 36px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:0.9rem;outline:none;transition:var(--transition);color:var(--text)">
+          </div>
+          <select class="form-control" id="sortPujas" style="width:auto;min-width:160px">
+            <option value="default">Sort: Default</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+            <option value="popular">Most Popular</option>
+          </select>
+          <div class="results-count"><strong id="pujaCount">12</strong> pujas</div>
+        </div>
+
+        <div class="puja-grid" id="pujaGrid"></div>
+
+        <div id="pujaEmpty" class="empty-state" style="display:none">
+          <span class="empty-icon">🔍</span>
+          <h3 class="empty-title">No Pujas Found</h3>
+          <p class="empty-text">Try adjusting your filters or search term</p>
+          <button class="btn btn-primary" id="resetSearch">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Puja Detail Modal -->
+<div class="modal-overlay" id="pujaDetailModal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modalPujaName">Puja Details</h3>
+      <button class="modal-close" onclick="UI.closeModal('pujaDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="pujaDetailBody"></div>
+    <div class="modal-footer" id="pujaDetailFooter"></div>
+  </div>
+</div>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="cta-title">Ready to Begin Your Sacred Journey?</h2>
+    <p class="cta-subtitle">Book a verified Pandit for your chosen puja — transparent pricing, zero hassle.</p>
+    <div class="cta-actions">
+      <a href="pandits.html" class="btn btn-outline-white btn-lg"><i class="fa-solid fa-users"></i> Find a Pandit</a>
+      <a href="booking.html" class="btn btn-gold btn-lg"><i class="fa-solid fa-calendar-plus"></i> Book Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo"><div class="logo-icon">🕉</div><div class="logo-text">Puja<span>Connect</span></div></div>
+        <p class="footer-tagline">India's most trusted platform to discover verified Pandits and book sacred Hindu ceremonies — anytime, anywhere.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-twitter"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Home</a></li>
+          <li><a href="pandits.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Find Pandit</a></li>
+          <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Explore Pujas</a></li>
+          <li><a href="booking.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Book Now</a></li>
+          <li><a href="login.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Popular Pujas</h4>
+        <ul class="footer-links" id="footerPujas"></ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Contact Us</h4>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-location-dot"></i></div><div class="footer-contact-text">Mumbai, Maharashtra, India</div></div>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-phone"></i></div><div class="footer-contact-text">+91 98765 00000</div></div>
+        <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fa-solid fa-envelope"></i></div><div class="footer-contact-text">info@pujaconnect.com</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center">
+      <p class="footer-copy">© 2026 <span>PujaConnect</span>. All rights reserved. 🕉</p>
+      <div class="footer-bottom-links">
+        <a href="#" class="footer-bottom-link">Privacy Policy</a>
+        <a href="#" class="footer-bottom-link">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+(function() {
+  let allPujas = [...PC_DATA.pujas];
+  let activeCategory = 'All';
+  let searchTerm = '';
+  let sortBy = 'default';
+  let locationFilter = [];
+  let durationFilter = [];
+  let priceFilter = 'all';
+
+  // Build category pills
+  const catPills = document.getElementById('catPills');
+  PC_DATA.pujaCategories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-pill' + (cat === 'All' ? ' active' : '');
+    btn.textContent = cat;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = cat;
+      applyFilters();
+    });
+    catPills.appendChild(btn);
+  });
+
+  function applyFilters() {
+    let result = [...PC_DATA.pujas];
+
+    // Category
+    if (activeCategory !== 'All') result = result.filter(p => p.category === activeCategory);
+
+    // Search
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      result = result.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+    }
+
+    // Location
+    locationFilter = [...document.querySelectorAll('.loc-filter:checked')].map(el => el.value);
+    if (locationFilter.length) {
+      result = result.filter(p =>
+        (locationFilter.includes('home') && p.homeAvailable) ||
+        (locationFilter.includes('temple') && p.templeAvailable)
+      );
+    }
+
+    // Duration
+    durationFilter = [...document.querySelectorAll('.dur-filter:checked')].map(el => el.value);
+    if (durationFilter.length) {
+      result = result.filter(p => {
+        const dur = p.duration.toLowerCase();
+        return (
+          (durationFilter.includes('short') && (dur.includes('1') || dur.startsWith('1'))) ||
+          (durationFilter.includes('medium') && (dur.includes('2') || dur.includes('3'))) ||
+          (durationFilter.includes('long') && (parseInt(dur) >= 4 || dur.includes('4') || dur.includes('5') || dur.includes('6') || dur.includes('8')))
+        );
+      });
+    }
+
+    // Price
+    priceFilter = document.querySelector('input[name="priceFilter"]:checked')?.value || 'all';
+    if (priceFilter === 'low') result = result.filter(p => p.minPrice < 2000);
+    else if (priceFilter === 'mid') result = result.filter(p => p.minPrice >= 2000 && p.minPrice <= 5000);
+    else if (priceFilter === 'high') result = result.filter(p => p.minPrice > 5000);
+
+    // Sort
+    if (sortBy === 'price-low') result.sort((a, b) => a.minPrice - b.minPrice);
+    else if (sortBy === 'price-high') result.sort((a, b) => b.minPrice - a.minPrice);
+    else if (sortBy === 'rating') result.sort((a, b) => b.rating - a.rating);
+    else if (sortBy === 'popular') result.sort((a, b) => b.bookings - a.bookings);
+
+    renderPujas(result);
+  }
+
+  function renderPujas(arr) {
+    const grid = document.getElementById('pujaGrid');
+    const empty = document.getElementById('pujaEmpty');
+    const count = document.getElementById('pujaCount');
+
+    count.textContent = arr.length;
+
+    if (arr.length === 0) {
+      grid.innerHTML = '';
+      grid.style.display = 'none';
+      empty.style.display = 'block';
+      return;
+    }
+
+    grid.style.display = 'grid';
+    empty.style.display = 'none';
+    grid.innerHTML = arr.map(p => renderEnhancedPujaCard(p)).join('');
+
+    // Add click handlers for details buttons
+    grid.querySelectorAll('.puja-detail-btn').forEach(btn => {
+      btn.addEventListener('click', () => openPujaDetail(btn.dataset.id));
+    });
+  }
+
+  function renderEnhancedPujaCard(puja) {
+    const grad = PUJA_GRADIENTS[puja.category] || PUJA_GRADIENTS['default'];
+    const emoji = puja.emoji || '🙏';
+    return `
+      <div class="puja-card" data-id="${puja.id}">
+        <div class="puja-card-img">
+          <img src="${puja.image}" alt="${puja.name}" loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="puja-card-img-fallback" style="display:none;position:absolute;inset:0;background:${grad};flex-direction:column;align-items:center;justify-content:center;gap:8px">
+            <span style="font-size:3rem">${emoji}</span>
+            <span style="color:rgba(255,255,255,0.9);font-size:0.9rem;font-weight:700;text-align:center;padding:0 12px">${puja.name}</span>
+          </div>
+          <div class="puja-card-img-overlay"></div>
+          <div class="puja-card-category"><span class="badge badge-primary">${puja.category}</span></div>
+          <div style="position:absolute;bottom:12px;right:12px;z-index:3;font-size:1.5rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">${emoji}</div>
+        </div>
+        <div class="puja-card-body">
+          <h3 class="puja-name">${puja.name}</h3>
+          <div class="puja-meta">
+            <i class="fa-regular fa-clock" style="color:var(--primary)"></i>${puja.duration}
+            <span>•</span>
+            <i class="fa-solid fa-star" style="color:var(--accent)"></i>${puja.rating}
+            <span>•</span>
+            <span>${puja.bookings.toLocaleString()} booked</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;line-height:1.6">${UI.truncate(puja.description, 95)}</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:auto">
+            <div class="puja-price">${puja.priceRange}</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              ${puja.homeAvailable ? '<span style="font-size:0.7rem;background:rgba(34,197,94,0.08);color:#16a34a;border:1px solid rgba(34,197,94,0.2);padding:2px 7px;border-radius:50px;font-weight:600">🏠</span>' : ''}
+              ${puja.templeAvailable ? '<span style="font-size:0.7rem;background:rgba(232,117,24,0.08);color:var(--primary);border:1px solid rgba(232,117,24,0.2);padding:2px 7px;border-radius:50px;font-weight:600">🛕</span>' : ''}
+            </div>
+          </div>
+        </div>
+        <div class="puja-card-actions">
+          <button class="btn btn-outline btn-sm puja-detail-btn" data-id="${puja.id}" style="flex:1;justify-content:center">
+            <i class="fa-solid fa-circle-info"></i> Details
+          </button>
+          <a href="booking.html?puja=${puja.id}" class="btn btn-primary btn-sm" style="flex:1;justify-content:center">
+            <i class="fa-solid fa-calendar-plus"></i> Book
+          </a>
+        </div>
+      </div>`;
+  }
+
+  function openPujaDetail(pujaId) {
+    const puja = PC_DATA.pujas.find(p => p.id === pujaId);
+    if (!puja) return;
+    const grad = PUJA_GRADIENTS[puja.category] || PUJA_GRADIENTS['default'];
+    const emoji = puja.emoji || '🙏';
+
+    document.getElementById('modalPujaName').textContent = puja.name;
+    document.getElementById('pujaDetailBody').innerHTML = `
+      <div style="height:180px;background:${grad};border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;margin-bottom:20px;position:relative;overflow:hidden">
+        <img src="${puja.image}" alt="${puja.name}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.7" onerror="this.remove()">
+        <div style="position:relative;z-index:1;text-align:center">
+          <div style="font-size:4rem">${emoji}</div>
+          <div style="color:white;font-weight:700;font-size:1.2rem;text-shadow:0 2px 8px rgba(0,0,0,0.5)">${puja.name}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+        <div style="background:var(--bg);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Category</div>
+          <div style="font-size:0.92rem;font-weight:700;color:var(--primary)">${puja.category}</div>
+        </div>
+        <div style="background:var(--bg);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Duration</div>
+          <div style="font-size:0.92rem;font-weight:700;color:var(--text)">${puja.duration}</div>
+        </div>
+        <div style="background:var(--bg);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Price Range</div>
+          <div style="font-size:0.92rem;font-weight:700;color:var(--primary)">${puja.priceRange}</div>
+        </div>
+        <div style="background:var(--bg);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border)">
+          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Rating</div>
+          <div style="font-size:0.92rem;font-weight:700;color:var(--accent)">★ ${puja.rating}</div>
+        </div>
+      </div>
+      <h4 style="font-family:var(--font-heading);color:var(--text);margin-bottom:10px">About this Puja</h4>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.8;margin-bottom:18px">${puja.description}</p>
+      <h4 style="font-family:var(--font-heading);color:var(--text);margin-bottom:12px">Required Samagri</h4>
+      <div class="puja-detail-samagri">
+        ${puja.samagri.map(s => `<span class="samagri-tag"><i class="fa-solid fa-check" style="color:var(--primary);font-size:0.7rem"></i> ${s}</span>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        ${puja.homeAvailable ? '<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(34,197,94,0.08);color:#16a34a;border:1px solid rgba(34,197,94,0.2);padding:5px 14px;border-radius:50px;font-size:0.82rem;font-weight:600">🏠 Available at Home</span>' : ''}
+        ${puja.templeAvailable ? '<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(232,117,24,0.08);color:var(--primary);border:1px solid rgba(232,117,24,0.2);padding:5px 14px;border-radius:50px;font-size:0.82rem;font-weight:600">🛕 Available at Temple</span>' : ''}
+      </div>`;
+
+    document.getElementById('pujaDetailFooter').innerHTML = `
+      <a href="pandits.html?puja=${puja.id}" class="btn btn-outline">
+        <i class="fa-solid fa-users"></i> Find Pandits
+      </a>
+      <a href="booking.html?puja=${puja.id}" class="btn btn-primary">
+        <i class="fa-solid fa-calendar-plus"></i> Book This Puja
+      </a>`;
+    UI.openModal('pujaDetailModal');
+  }
+
+  // Check URL param
+  const urlParams = new URLSearchParams(window.location.search);
+  const paramId = urlParams.get('id');
+  if (paramId) {
+    setTimeout(() => openPujaDetail(paramId), 800);
+  }
+
+  // Footer pujas list
+  const footerPujas = document.getElementById('footerPujas');
+  if (footerPujas) {
+    footerPujas.innerHTML = PC_DATA.pujas.slice(0, 6).map(p =>
+      `<li><a href="pujas.html?id=${p.id}" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i>${p.name}</a></li>`
+    ).join('');
+  }
+
+  // Event listeners
+  document.getElementById('pujaSearchMain').addEventListener('input', e => { searchTerm = e.target.value; applyFilters(); });
+  document.getElementById('pujaSearch').addEventListener('input', e => { searchTerm = e.target.value; applyFilters(); });
+  document.getElementById('sortPujas').addEventListener('change', e => { sortBy = e.target.value; applyFilters(); });
+  document.getElementById('applyFilters').addEventListener('click', applyFilters);
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    document.querySelectorAll('.loc-filter, .dur-filter').forEach(el => el.checked = false);
+    document.querySelector('input[name="priceFilter"][value="all"]').checked = true;
+    document.getElementById('pujaSearch').value = '';
+    document.getElementById('pujaSearchMain').value = '';
+    document.getElementById('sortPujas').value = 'default';
+    searchTerm = ''; sortBy = 'default';
+    applyFilters();
+  });
+  document.getElementById('resetSearch').addEventListener('click', () => {
+    document.getElementById('clearFilters').click();
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    document.querySelector('.cat-pill').classList.add('active');
+    activeCategory = 'All';
+    applyFilters();
+  });
+
+  // Close modal on overlay click
+  document.getElementById('pujaDetailModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('pujaDetailModal')) UI.closeModal('pujaDetailModal');
+  });
+
+  // Initial render
+  applyFilters();
+})();
+</script>
+</body>
+</html>
+

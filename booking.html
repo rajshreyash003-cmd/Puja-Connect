@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book a Puja — PujaConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ---- Progress Steps ---- */
+    .booking-progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-top: 32px;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .progress-step:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: calc(50% + 20px);
+      width: 80px;
+      height: 2px;
+      background: rgba(255,255,255,0.25);
+    }
+    .progress-step.done:not(:last-child)::after,
+    .progress-step.active:not(:last-child)::after {
+      background: rgba(212,166,74,0.6);
+    }
+    .step-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 2px solid rgba(255,255,255,0.35);
+      color: rgba(255,255,255,0.6);
+      background: rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .progress-step.active .step-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--white);
+      box-shadow: 0 0 0 4px rgba(212,166,74,0.3);
+    }
+    .progress-step.done .step-circle {
+      background: rgba(34,197,94,0.25);
+      border-color: #16a34a;
+      color: #16a34a;
+    }
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.65);
+      white-space: nowrap;
+    }
+    .progress-step.active .step-label {
+      color: var(--accent-light);
+    }
+
+    /* ---- Form Sections ---- */
+    .form-section {
+      margin-bottom: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-section:last-of-type {
+      border-bottom: none;
+    }
+    .form-section-title {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-section-title i {
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ---- Time Slots ---- */
+    .time-slots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .time-slot {
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      color: var(--text-muted);
+      background: var(--bg);
+      user-select: none;
+    }
+    .time-slot:hover:not(.booked) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(232,117,24,0.07);
+    }
+    .time-slot.selected {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--white);
+      border-color: var(--primary);
+      box-shadow: 0 3px 12px rgba(232,117,24,0.3);
+    }
+    .time-slot.booked {
+      background: var(--bg-alt);
+      color: var(--text-light);
+      border-color: var(--border);
+      cursor: not-allowed;
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+    .slot-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .slot-legend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .slot-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* ---- Location Radio ---- */
+    .location-type-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .loc-radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .loc-radio-label:has(input:checked) {
+      border-color: var(--primary);
+      background: rgba(232,117,24,0.06);
+      color: var(--primary);
+    }
+    .loc-radio-label input { display: none; }
+    .loc-icon { font-size: 1.2rem; }
+
+    /* ---- Summary rows ---- */
+    .summary-divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border), transparent);
+      margin: 14px 0;
+    }
+    .summary-info-box {
+      background: linear-gradient(135deg, rgba(232,117,24,0.07), rgba(212,166,74,0.1));
+      border: 1px solid rgba(232,117,24,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .summary-info-box i {
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ---- Confirmation Modal ---- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(53,37,30,0.65);
+      backdrop-filter: blur(8px);
+      z-index: 99000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .booking-confirm-modal {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 48px 40px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-xl);
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .modal-overlay.open .booking-confirm-modal {
+      transform: scale(1);
+    }
+    .confirm-check {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 2.2rem;
+      color: var(--white);
+      box-shadow: 0 8px 32px rgba(34,197,94,0.35);
+      animation: pop-in 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    }
+    @keyframes pop-in {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    .confirm-title {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .confirm-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+    .booking-confirm-id {
+      background: var(--bg-alt);
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .confirm-dash-text {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      margin-bottom: 28px;
+    }
+
+    /* ---- Booking content section ---- */
+    .booking-content {
+      padding: 60px 0 80px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 900px) {
+      .booking-layout {
+        grid-template-columns: 1fr;
+      }
+      .booking-summary-card {
+        position: static;
+        order: -1;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .time-slots-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (max-width: 560px) {
+      .time-slots-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .booking-progress {
+        gap: 0;
+      }
+      .progress-step:not(:last-child)::after {
+        width: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div class="page-loader" id="pageLoader">
+  <div class="loader-logo">🕉️ PujaConnect</div>
+  <div class="loader-spinner"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-icon">🕉️</div>
+        <span class="logo-text">Puja<span>Connect</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link" data-page="home">Home</a></li>
+        <li><a href="pujas.html" class="nav-link" data-page="pujas">Services</a></li>
+        <li><a href="pandits.html" class="nav-link" data-page="pandits">Pandits</a></li>
+        <li><a href="booking.html" class="nav-link active" data-page="booking">Book Now</a></li>
+        <li><a href="about.html" class="nav-link" data-page="about">About</a></li>
+      </ul>
+      <div class="nav-actions" id="navActions"></div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-panel">
+    <a href="index.html" class="mobile-nav-link" data-page="home">🏠 Home</a>
+    <a href="pujas.html" class="mobile-nav-link" data-page="pujas">🪔 Services</a>
+    <a href="pandits.html" class="mobile-nav-link" data-page="pandits">👳 Pandits</a>
+    <a href="booking.html" class="mobile-nav-link active" data-page="booking">📅 Book Now</a>
+    <a href="about.html" class="mobile-nav-link" data-page="about">ℹ️ About</a>
+    <div class="mobile-nav-divider"></div>
+    <div id="mobileNavActions"></div>
+  </div>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="container">
+    <h1 class="page-hero-title">Book a <span style="color:var(--accent-light)">Sacred Ceremony</span></h1>
+    <p class="page-hero-subtitle">Complete your booking in just a few steps</p>
+
+    <!-- Progress Steps -->
+    <div class="booking-progress">
+      <div class="progress-step active" id="step1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Details</div>
+      </div>
+      <div class="progress-step" id="step2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Schedule</div>
+      </div>
+      <div class="progress-step" id="step3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Confirm</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING CONTENT -->
+<section class="booking-content">
+  <div class="container">
+    <div class="booking-layout">
+
+      <!-- LEFT: BOOKING FORM -->
+      <div class="booking-form-card">
+        <div class="booking-form-header">
+          <h2 class="booking-form-title">Ceremony Details</h2>
+          <p style="color:rgba(255,255,255,0.75);font-size:0.85rem;margin-top:6px">Fill in the details below to complete your booking</p>
+        </div>
+        <div class="booking-form-body">
+          <form id="bookingForm" novalidate>
+
+            <!-- SECTION 1: Service Selection -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fa-solid fa-om"></i> Service Selection</h3>
+              <div class="form-group">
+                <label class="form-label" for="selectPuja">Select Puja / Ceremony <span style="color:#dc2626">*</span></label>
+                <select class="form-control" id="selectPuja" required>
+                  <option value="">— Choose a Puja —</option>
+                </select>
+                <div class="form-error" id="errPuja">Please select a puja.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="selectPandit">Select Pandit <span style="color:#dc2626">*</span></label>
+                <select class="form-control" id="selectPandit" required>
+                  <option value="">— Select a puja first —</option>
+                </select>
+                <div class="form-error" id="errPandit">Please select a pandit.</div>
+              </div>
+            </div>
+
+            <!-- SECTION 2: Date & Time -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fa-regular fa-calendar-days"></i> Date &amp; Time</h3>
+              <div class="form-group">
+                <label class="form-label" for="bookDate">Select Date <span style="color:#dc2626">*</span></label>
+                <input type="date" class="form-control" id="bookDate" required />
+                <div class="form-error" id="errDate">Please select a date.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Select Time Slot <span style="color:#dc2626">*</span></label>
+                <div class="time-slots-grid" id="timeSlots"></div>
+                <div class="slot-legend">
+                  <span><span class="slot-dot" style="background:var(--primary)"></span> Available</span>
+                  <span><span class="slot-dot" style="background:#e5e7eb"></span> Booked</span>
+                  <span><span class="slot-dot" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark))"></span> Selected</span>
+                </div>
+                <div class="form-error" id="errSlot">Please select a time slot.</div>
+              </div>
+            </div>
+
+            <!-- SECTION 3: Location -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fa-solid fa-location-dot"></i> Location</h3>
+              <div class="form-group">
+                <label class="form-label">Location Type <span style="color:#dc2626">*</span></label>
+                <div class="location-type-group">
+                  <label class="loc-radio-label">
+                    <input type="radio" name="locationType" id="locHome" value="home" checked />
+                    <span class="loc-icon">🏠</span> Home
+                  </label>
+                  <label class="loc-radio-label">
+                    <input type="radio" name="locationType" id="locTemple" value="temple" />
+                    <span class="loc-icon">🛕</span> Temple
+                  </label>
+                </div>
+              </div>
+              <div class="form-group" id="addressGroup">
+                <label class="form-label" for="bookAddress">Full Address <span style="color:#dc2626">*</span></label>
+                <textarea class="form-control" id="bookAddress" rows="3" placeholder="House no., street, area, landmark..."></textarea>
+                <div class="form-error" id="errAddress">Please enter your address.</div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="bookCity">City <span style="color:#dc2626">*</span></label>
+                  <select class="form-control" id="bookCity" required>
+                    <option value="">— Select City —</option>
+                  </select>
+                  <div class="form-error" id="errCity">Please select a city.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bookState">State <span style="color:#dc2626">*</span></label>
+                  <select class="form-control" id="bookState" required>
+                    <option value="">— Select State —</option>
+                  </select>
+                  <div class="form-error" id="errState">Please select a state.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECTION 4: Contact -->
+            <div class="form-section">
+              <h3 class="form-section-title"><i class="fa-solid fa-user"></i> Contact Information</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="bookName">Full Name <span style="color:#dc2626">*</span></label>
+                  <input type="text" class="form-control" id="bookName" placeholder="Your name" required />
+                  <div class="form-error" id="errName">Please enter your name.</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="bookPhone">Contact Number <span style="color:#dc2626">*</span></label>
+                  <input type="tel" class="form-control" id="bookPhone" placeholder="10-digit mobile" maxlength="10" required />
+                  <div class="form-error" id="errPhone">Enter a valid 10-digit number.</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookNotes">Additional Requirements <span style="color:var(--text-light);font-weight:400">(Optional)</span></label>
+                <textarea class="form-control" id="bookNotes" rows="3" placeholder="Any special instructions, dietary requirements, samagri requests..."></textarea>
+              </div>
+            </div>
+
+            <!-- BUTTONS -->
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+              <button type="submit" class="btn btn-primary btn-lg" style="flex:1;justify-content:center" id="confirmBtn">
+                <i class="fa-solid fa-circle-check"></i> Confirm Booking
+              </button>
+              <button type="button" class="btn btn-outline" onclick="history.back()" style="flex-shrink:0">
+                <i class="fa-solid fa-arrow-left"></i> Cancel
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- RIGHT: BOOKING SUMMARY -->
+      <div class="booking-summary-card">
+        <div class="booking-summary-header">
+          <h3 class="booking-summary-title"><i class="fa-solid fa-receipt"></i> Booking Summary</h3>
+        </div>
+        <div class="booking-summary-body">
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-solid fa-om" style="color:var(--primary);margin-right:6px"></i>Puja</span>
+            <span class="summary-value" id="sum-puja">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-solid fa-user-tie" style="color:var(--primary);margin-right:6px"></i>Pandit</span>
+            <span class="summary-value" id="sum-pandit">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-regular fa-calendar" style="color:var(--primary);margin-right:6px"></i>Date</span>
+            <span class="summary-value" id="sum-date">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-regular fa-clock" style="color:var(--primary);margin-right:6px"></i>Time</span>
+            <span class="summary-value" id="sum-time">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-solid fa-location-dot" style="color:var(--primary);margin-right:6px"></i>Location</span>
+            <span class="summary-value" id="sum-location">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label"><i class="fa-solid fa-city" style="color:var(--primary);margin-right:6px"></i>City</span>
+            <span class="summary-value" id="sum-city">—</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row">
+            <span class="summary-label">Base Price</span>
+            <span class="summary-value" id="sum-base">—</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Platform Fee</span>
+            <span class="summary-value">₹99</span>
+          </div>
+
+          <div class="summary-total">
+            <div class="summary-row" style="border:none;padding:0">
+              <span class="summary-label" style="font-size:0.92rem;font-weight:700;color:var(--text)">Total Amount</span>
+              <span class="summary-value" id="sum-total" style="font-size:1.2rem;color:var(--primary)">—</span>
+            </div>
+          </div>
+
+          <div class="summary-info-box">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Secure booking. Pandit confirmation within 2 hours. Full refund on cancellation 24 hrs prior.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING CONFIRMATION MODAL -->
+<div class="modal-overlay" id="bookingConfirmModal">
+  <div class="booking-confirm-modal">
+    <div class="confirm-check">
+      <i class="fa-solid fa-check"></i>
+    </div>
+    <h2 class="confirm-title">Booking Confirmed! 🎉</h2>
+    <p class="confirm-subtitle">Your sacred ceremony has been booked successfully.</p>
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px">Your booking ID is:</p>
+    <div class="booking-confirm-id" id="confirmBookingId">BK2026XXXXX</div>
+    <p class="confirm-dash-text">Check status in your dashboard · Pandit will confirm within 2 hrs</p>
+    <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="goToDashboard()">
+      <i class="fa-solid fa-gauge"></i> Go to Dashboard
+    </button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="logo-icon">🕉️</div>
+          <span class="logo-text">Puja<span>Connect</span></span>
+        </div>
+        <p class="footer-tagline">India's trusted platform for booking verified Pandits for sacred ceremonies, pujas, and spiritual rituals.</p>
+        <div class="footer-social">
+          <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-link"><i class="fab fa-whatsapp"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-heading">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Home</a></li>
+          <li><a href="pujas.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> All Pujas</a></li>
+          <li><a href="pandits.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Find Pandits</a></li>
+          <li><a href="booking.html" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Book Now</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Services</h4>
+        <ul class="footer-links">
+          <li><a href="#" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Satyanarayan Katha</a></li>
+          <li><a href="#" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Griha Pravesh</a></li>
+          <li><a href="#" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Rudrabhishek</a></li>
+          <li><a href="#" class="footer-link"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem"></i> Marriage Puja</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-heading">Contact Us</h4>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fa-solid fa-phone"></i></div>
+          <div class="footer-contact-text">+91 98765 43210<br>Mon–Sat, 9AM–7PM</div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fa-solid fa-envelope"></i></div>
+          <div class="footer-contact-text">support@pujaconnect.com</div>
+        </div>
+        <div class="footer-contact-item">
+          <div class="footer-contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+          <div class="footer-contact-text">Mumbai, Maharashtra, India</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 <span>PujaConnect</span>. All rights reserved. 🕉️</p>
+      <div class="footer-bottom-links">
+        <a href="#" class="footer-bottom-link">Privacy Policy</a>
+        <a href="#" class="footer-bottom-link">Terms of Service</a>
+        <a href="#" class="footer-bottom-link">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  /* ============================================================
+     BOOKING PAGE LOGIC
+     ============================================================ */
+
+  const TIME_SLOTS = [
+    { label: '6:00 AM', value: '06:00 AM' },
+    { label: '7:00 AM', value: '07:00 AM' },
+    { label: '8:00 AM', value: '08:00 AM' },
+    { label: '9:00 AM', value: '09:00 AM' },
+    { label: '10:00 AM', value: '10:00 AM' },
+    { label: '11:00 AM', value: '11:00 AM' },
+    { label: '12:00 PM', value: '12:00 PM' },
+    { label: '2:00 PM', value: '02:00 PM' },
+    { label: '4:00 PM', value: '04:00 PM' },
+    { label: '6:00 PM', value: '06:00 PM' },
+  ];
+
+  let selectedTime = '';
+  let currentUser = null;
+
+  /* ---- Auth Guard ---- */
+  document.addEventListener('DOMContentLoaded', () => {
+    Auth.seedDemoUsers();
+    Auth.seedDemoBookings();
+    UI.initNavbar();
+    UI.initMobileNav();
+    UI.renderNavAuth();
+    UI.initReveal();
+    UI.hideLoader();
+
+    currentUser = Auth.getCurrentUser();
+    if (!currentUser) {
+      window.location.href = 'login.html';
+      return;
+    }
+
+    initBookingPage();
+  });
+
+  function initBookingPage() {
+    populatePujaDropdown();
+    populateCitiesStates();
+    setMinDate();
+    renderTimeSlots();
+    prefillUserInfo();
+    readUrlParams();
+    setupEventListeners();
+  }
+
+  /* ---- Populate Dropdowns ---- */
+  function populatePujaDropdown() {
+    const sel = document.getElementById('selectPuja');
+    PC_DATA.pujas.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function populateCitiesStates() {
+    const cityEl = document.getElementById('bookCity');
+    const stateEl = document.getElementById('bookState');
+    PC_DATA.cities.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c; o.textContent = c;
+      cityEl.appendChild(o);
+    });
+    PC_DATA.states.forEach(s => {
+      const o = document.createElement('option');
+      o.value = s; o.textContent = s;
+      stateEl.appendChild(o);
+    });
+  }
+
+  function populatePanditDropdown(pujaId) {
+    const sel = document.getElementById('selectPandit');
+    sel.innerHTML = '<option value="">— Select a Pandit —</option>';
+    if (!pujaId) { sel.innerHTML = '<option value="">— Select a puja first —</option>'; return; }
+    const matched = PC_DATA.pandits.filter(p => p.supportedPujas.includes(pujaId));
+    if (!matched.length) {
+      sel.innerHTML = '<option value="">No pandits available for this puja</option>';
+      return;
+    }
+    matched.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = `${p.name} — ₹${p.pricePerPuja.toLocaleString('en-IN')} (${p.experience} yrs exp)`;
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ---- Date ---- */
+  function setMinDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('bookDate').min = today;
+  }
+
+  /* ---- Time Slots ---- */
+  function renderTimeSlots() {
+    const panditId = document.getElementById('selectPandit').value;
+    const date = document.getElementById('bookDate').value;
+    const container = document.getElementById('timeSlots');
+    container.innerHTML = '';
+
+    TIME_SLOTS.forEach(slot => {
+      const div = document.createElement('div');
+      div.className = 'time-slot';
+      div.textContent = slot.label;
+      div.dataset.value = slot.value;
+
+      const isBooked = panditId && date ? BookingUtils.isSlotBooked(panditId, date, slot.value) : false;
+      if (isBooked) {
+        div.classList.add('booked');
+        div.title = 'Already booked';
+      } else {
+        div.addEventListener('click', () => selectTimeSlot(div, slot.value));
+      }
+      if (slot.value === selectedTime && !isBooked) {
+        div.classList.add('selected');
+      }
+      container.appendChild(div);
+    });
+  }
+
+  function selectTimeSlot(el, value) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedTime = value;
+    document.getElementById('errSlot').classList.remove('show');
+    updateSummary();
+    updateProgressSteps();
+  }
+
+  /* ---- Prefill user info ---- */
+  function prefillUserInfo() {
+    if (!currentUser) return;
+    const nameEl = document.getElementById('bookName');
+    const phoneEl = document.getElementById('bookPhone');
+    if (nameEl && currentUser.name) nameEl.value = currentUser.name;
+    if (phoneEl && currentUser.phone) phoneEl.value = currentUser.phone.replace(/\D/g, '').slice(-10);
+  }
+
+  /* ---- Read URL Params ---- */
+  function readUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    const pujaId = params.get('puja');
+    const panditId = params.get('pandit');
+
+    if (pujaId) {
+      const sel = document.getElementById('selectPuja');
+      sel.value = pujaId;
+      populatePanditDropdown(pujaId);
+      updateSummary();
+    }
+    if (panditId) {
+      // Wait for pandit dropdown to be populated
+      setTimeout(() => {
+        const pSel = document.getElementById('selectPandit');
+        // If puja wasn't set, find which puja this pandit supports and set first
+        if (!pujaId) {
+          const pandit = PC_DATA.pandits.find(p => p.id === panditId);
+          if (pandit && pandit.supportedPujas.length > 0) {
+            const pujaEl = document.getElementById('selectPuja');
+            pujaEl.value = pandit.supportedPujas[0];
+            populatePanditDropdown(pandit.supportedPujas[0]);
+          }
+        }
+        setTimeout(() => {
+          const pSel2 = document.getElementById('selectPandit');
+          pSel2.value = panditId;
+          updateSummary();
+        }, 50);
+      }, 50);
+    }
+  }
+
+  /* ---- Event Listeners ---- */
+  function setupEventListeners() {
+    document.getElementById('selectPuja').addEventListener('change', function () {
+      selectedTime = '';
+      populatePanditDropdown(this.value);
+      renderTimeSlots();
+      updateSummary();
+      updateProgressSteps();
+    });
+
+    document.getElementById('selectPandit').addEventListener('change', function () {
+      selectedTime = '';
+      renderTimeSlots();
+      updateSummary();
+      updateProgressSteps();
+    });
+
+    document.getElementById('bookDate').addEventListener('change', function () {
+      selectedTime = '';
+      renderTimeSlots();
+      updateSummary();
+      updateProgressSteps();
+    });
+
+    document.querySelectorAll('input[name="locationType"]').forEach(r => {
+      r.addEventListener('change', function () {
+        const addrGroup = document.getElementById('addressGroup');
+        addrGroup.style.display = this.value === 'home' ? '' : 'none';
+        updateSummary();
+      });
+    });
+
+    document.getElementById('bookCity').addEventListener('change', updateSummary);
+    document.getElementById('bookState').addEventListener('change', updateSummary);
+    document.getElementById('bookName').addEventListener('input', updateProgressSteps);
+    document.getElementById('bookPhone').addEventListener('input', updateProgressSteps);
+
+    document.getElementById('bookingForm').addEventListener('submit', handleSubmit);
+  }
+
+  /* ---- Update Summary ---- */
+  function updateSummary() {
+    const pujaId = document.getElementById('selectPuja').value;
+    const panditId = document.getElementById('selectPandit').value;
+    const date = document.getElementById('bookDate').value;
+    const city = document.getElementById('bookCity').value;
+    const locType = document.querySelector('input[name="locationType"]:checked')?.value || 'home';
+
+    const puja = PC_DATA.pujas.find(p => p.id === pujaId);
+    const pandit = PC_DATA.pandits.find(p => p.id === panditId);
+
+    document.getElementById('sum-puja').textContent = puja ? puja.name : '—';
+    document.getElementById('sum-pandit').textContent = pandit ? pandit.name : '—';
+    document.getElementById('sum-date').textContent = date ? UI.formatDate(date) : '—';
+    document.getElementById('sum-time').textContent = selectedTime || '—';
+    document.getElementById('sum-location').textContent = locType === 'home' ? '🏠 Home' : '🛕 Temple';
+    document.getElementById('sum-city').textContent = city || '—';
+
+    if (pandit) {
+      const base = pandit.pricePerPuja;
+      const total = base + 99;
+      document.getElementById('sum-base').textContent = UI.currency(base);
+      document.getElementById('sum-total').textContent = UI.currency(total);
+    } else {
+      document.getElementById('sum-base').textContent = '—';
+      document.getElementById('sum-total').textContent = '—';
+    }
+  }
+
+  /* ---- Progress Steps Visual ---- */
+  function updateProgressSteps() {
+    const pujaId = document.getElementById('selectPuja').value;
+    const panditId = document.getElementById('selectPandit').value;
+    const date = document.getElementById('bookDate').value;
+    const name = document.getElementById('bookName').value.trim();
+    const phone = document.getElementById('bookPhone').value.trim();
+
+    const step1El = document.getElementById('step1');
+    const step2El = document.getElementById('step2');
+    const step3El = document.getElementById('step3');
+
+    // Step 1 done if puja + pandit selected
+    const s1done = !!(pujaId && panditId);
+    // Step 2 done if date + time
+    const s2done = !!(date && selectedTime);
+    // Step 3 active if name + phone
+    const s3active = !!(name && phone);
+
+    step1El.className = 'progress-step' + (s1done ? ' done' : ' active');
+    step2El.className = 'progress-step' + (s2done ? ' done' : s1done ? ' active' : '');
+    step3El.className = 'progress-step' + (s3active && s2done ? ' active' : '');
+  }
+
+  /* ---- Form Submit ---- */
+  function handleSubmit(e) {
+    e.preventDefault();
+    let valid = true;
+
+    // Validate
+    const pujaId = document.getElementById('selectPuja').value;
+    const panditId = document.getElementById('selectPandit').value;
+    const date = document.getElementById('bookDate').value;
+    const city = document.getElementById('bookCity').value;
+    const state = document.getElementById('bookState').value;
+    const name = document.getElementById('bookName').value.trim();
+    const phone = document.getElementById('bookPhone').value.trim();
+    const locType = document.querySelector('input[name="locationType"]:checked')?.value || 'home';
+    const address = document.getElementById('bookAddress').value.trim();
+    const notes = document.getElementById('bookNotes').value.trim();
+
+    function showErr(id, show) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.toggle('show', show); }
+    }
+
+    if (!pujaId) { showErr('errPuja', true); valid = false; } else showErr('errPuja', false);
+    if (!panditId) { showErr('errPandit', true); valid = false; } else showErr('errPandit', false);
+    if (!date) { showErr('errDate', true); valid = false; } else showErr('errDate', false);
+    if (!selectedTime) { showErr('errSlot', true); valid = false; } else showErr('errSlot', false);
+    if (locType === 'home' && !address) { showErr('errAddress', true); valid = false; } else showErr('errAddress', false);
+    if (!city) { showErr('errCity', true); valid = false; } else showErr('errCity', false);
+    if (!state) { showErr('errState', true); valid = false; } else showErr('errState', false);
+    if (!name) { showErr('errName', true); valid = false; } else showErr('errName', false);
+    if (!Validate.phone(phone)) { showErr('errPhone', true); valid = false; } else showErr('errPhone', false);
+
+    if (!valid) {
+      UI.toast('Please fill in all required fields correctly.', 'error');
+      return;
+    }
+
+    // Check double booking
+    if (BookingUtils.isSlotBooked(panditId, date, selectedTime)) {
+      UI.toast('This time slot is already booked for the selected Pandit. Please choose another.', 'error');
+      return;
+    }
+
+    const pandit = PC_DATA.pandits.find(p => p.id === panditId);
+    const puja = PC_DATA.pujas.find(p => p.id === pujaId);
+    const amount = pandit ? pandit.pricePerPuja + 99 : 99;
+
+    const bookingId = BookingUtils.generateId();
+
+    const booking = {
+      id: bookingId,
+      userId: currentUser.id,
+      panditId,
+      pujaId,
+      panditName: pandit ? pandit.name : '',
+      pujaName: puja ? puja.name : '',
+      date,
+      time: selectedTime,
+      locationType: locType,
+      address: locType === 'home' ? address : '',
+      city,
+      state,
+      phone,
+      amount,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      notes
+    };
+
+    BookingUtils.add(booking);
+
+    // Show confirmation
+    document.getElementById('confirmBookingId').textContent = bookingId;
+    document.getElementById('bookingConfirmModal').classList.add('open');
+
+    // Mark all steps done
+    ['step1', 'step2', 'step3'].forEach(id => {
+      document.getElementById(id).className = 'progress-step done';
+    });
+  }
+
+  function goToDashboard() {
+    document.getElementById('bookingConfirmModal').classList.remove('open');
+    window.location.href = 'user-dashboard.html';
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('bookingConfirmModal').addEventListener('click', function (e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+</script>
+</body>
+</html>

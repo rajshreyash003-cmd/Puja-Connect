@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login – PujaConnect</title>
+  <meta name="description" content="Sign in to your PujaConnect account and continue your spiritual journey with verified Pandits." />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Global Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <style>
+    /* ── Demo credentials card ── */
+    .demo-card {
+      background: linear-gradient(135deg, rgba(232,117,24,0.07), rgba(212,166,74,0.10));
+      border: 1.5px solid rgba(232,117,24,0.22);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-top: 20px;
+    }
+    .demo-card-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .demo-cred {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .demo-cred:last-child { margin-bottom: 0; }
+    .demo-cred:hover {
+      background: rgba(232,117,24,0.10);
+    }
+    .demo-cred-info { flex: 1; }
+    .demo-cred-role {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .demo-cred-email {
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .demo-cred-pass {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+    .demo-cred-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(232,117,24,0.12);
+      border: none;
+      border-radius: 20px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .demo-cred-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ── Feature bullets on left panel ── */
+    .auth-feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 28px 0 0;
+      position: relative;
+      z-index: 1;
+      text-align: left;
+      width: 100%;
+      max-width: 340px;
+    }
+    .auth-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.9rem;
+    }
+    .auth-feature-item:last-child { border-bottom: none; }
+    .auth-feature-icon {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .auth-feature-text strong {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: #fff;
+    }
+    .auth-feature-text span {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── Forgot password link ── */
+    .forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -8px;
+      margin-bottom: 22px;
+    }
+    .forgot-link {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 500;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* ── Login error message ── */
+    #loginError {
+      display: none;
+      background: rgba(220,38,38,0.08);
+      border: 1.5px solid rgba(220,38,38,0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.86rem;
+      color: #dc2626;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    #loginError.show { display: flex; align-items: center; gap: 8px; justify-content: center; }
+
+    /* ── Ornament divider in auth-left ── */
+    .auth-ornament {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .auth-ornament::before,
+    .auth-ornament::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.25);
+    }
+    .auth-ornament span {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+
+    /* Password field spacing fix */
+    .password-field .form-control { padding-right: 46px; }
+
+    /* Back home link */
+    .auth-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.65);
+      position: absolute;
+      top: 28px;
+      left: 32px;
+      z-index: 2;
+      transition: var(--transition);
+    }
+    .auth-back-home:hover { color: #fff; }
+    .auth-back-home-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      z-index: 2;
+      transition: var(--transition);
+    }
+    .auth-back-home-right:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PAGE LOADER ══ -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-logo">🕉 PujaConnect</div>
+    <div class="loader-spinner"></div>
+  </div>
+
+  <!-- ══ AUTH PAGE ══ -->
+  <main class="auth-page">
+
+    <!-- ── LEFT DECORATIVE PANEL ── -->
+    <div class="auth-left">
+      <!-- Back to home -->
+      <a href="index.html" class="auth-back-home">
+        <i class="fa-solid fa-arrow-left"></i> Home
+      </a>
+
+      <!-- Brand -->
+      <div class="auth-brand">
+        <div class="logo-icon">🕉</div>
+        <div class="logo-text">Puja<span>Connect</span></div>
+      </div>
+
+      <!-- Floating diya illustration -->
+      <div class="auth-illustration">
+        <span class="auth-illustration-icon">🪔</span>
+        <div class="auth-illustration-text">Welcome Back to PujaConnect</div>
+
+        <div class="auth-ornament">
+          <span>✦ ॐ नमः शिवाय ✦</span>
+        </div>
+
+        <p class="auth-illustration-sub">
+          Continue your spiritual journey with trusted Pandits across India
+        </p>
+      </div>
+
+      <!-- Feature bullets -->
+      <ul class="auth-feature-list">
+        <li class="auth-feature-item">
+          <span class="auth-feature-icon">✅</span>
+          <div class="auth-feature-text">
+            <strong>Verified Pandits</strong>
+            <span>All Pandits are background-checked &amp; certified</span>
+          </div>
+        </li>
+        <li class="auth-feature-item">
+          <span class="auth-feature-icon">🔒</span>
+          <div class="auth-feature-text">
+            <strong>Secure Booking</strong>
+            <span>Your data &amp; payments are always protected</span>
+          </div>
+        </li>
+        <li class="auth-feature-item">
+          <span class="auth-feature-icon">⭐</span>
+          <div class="auth-feature-text">
+            <strong>4.9 Rated Platform</strong>
+            <span>Trusted by 50,000+ devotees across India</span>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ── RIGHT FORM PANEL ── -->
+    <div class="auth-right">
+      <!-- Link to register -->
+      <a href="register.html" class="auth-back-home-right">
+        New here? <strong>Register</strong> <i class="fa-solid fa-arrow-right"></i>
+      </a>
+
+      <div class="auth-form-container animate-fadeInRight">
+
+        <!-- Heading -->
+        <h1 class="auth-title">Sign in to your Account</h1>
+        <p class="auth-subtitle">Enter your credentials to continue your spiritual journey</p>
+
+        <!-- Error Box -->
+        <div id="loginError">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="loginErrorMsg">Invalid email or password. Please try again.</span>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" novalidate>
+
+          <!-- Email / Mobile -->
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">
+              <i class="fa-solid fa-envelope" style="color:var(--primary);margin-right:6px"></i>Email Address
+            </label>
+            <input
+              type="email"
+              id="loginEmail"
+              class="form-control"
+              placeholder="your@email.com"
+              autocomplete="email"
+              required
+            />
+            <div class="form-error" id="emailErr">Please enter a valid email address.</div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">
+              <i class="fa-solid fa-lock" style="color:var(--primary);margin-right:6px"></i>Password
+            </label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                class="form-control"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+              />
+              <button type="button" class="password-toggle" id="pwToggle" title="Toggle password visibility">
+                <i class="fa-regular fa-eye" id="pwIcon"></i>
+              </button>
+            </div>
+            <div class="form-error" id="passErr">Password is required.</div>
+          </div>
+
+          <!-- Forgot password -->
+          <div class="forgot-row">
+            <a href="#" class="forgot-link" onclick="showForgot(event)">Forgot password?</a>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:14px 28px;" id="loginBtn">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- Demo Credentials Card -->
+        <div class="demo-card">
+          <div class="demo-card-title">
+            <i class="fa-solid fa-flask"></i> Demo Credentials — click to fill
+          </div>
+
+          <div class="demo-cred" onclick="fillDemo('priya@demo.com','demo123')" title="Fill user credentials">
+            <span style="font-size:1.3rem">👤</span>
+            <div class="demo-cred-info">
+              <div class="demo-cred-role">User Account</div>
+              <div class="demo-cred-email">priya@demo.com</div>
+              <div class="demo-cred-pass">Password: demo123</div>
+            </div>
+            <button class="demo-cred-btn" onclick="fillDemo('priya@demo.com','demo123');event.stopPropagation()">Use</button>
+          </div>
+
+          <div class="demo-cred" onclick="fillDemo('pandit@demo.com','demo123')" title="Fill pandit credentials">
+            <span style="font-size:1.3rem">🙏</span>
+            <div class="demo-cred-info">
+              <div class="demo-cred-role">Pandit Account</div>
+              <div class="demo-cred-email">pandit@demo.com</div>
+              <div class="demo-cred-pass">Password: demo123</div>
+            </div>
+            <button class="demo-cred-btn" onclick="fillDemo('pandit@demo.com','demo123');event.stopPropagation()">Use</button>
+          </div>
+
+          <div class="demo-cred" onclick="fillDemo('admin@demo.com','admin123')" title="Fill admin credentials">
+            <span style="font-size:1.3rem">🛡️</span>
+            <div class="demo-cred-info">
+              <div class="demo-cred-role">Admin Account</div>
+              <div class="demo-cred-email">admin@demo.com</div>
+              <div class="demo-cred-pass">Password: admin123</div>
+            </div>
+            <button class="demo-cred-btn" onclick="fillDemo('admin@demo.com','admin123');event.stopPropagation()">Use</button>
+          </div>
+        </div>
+
+        <!-- Switch to register -->
+        <div class="auth-link">
+          Don't have an account? <a href="register.html">Create one free</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Shared JS -->
+  <script src="js/app.js"></script>
+
+  <script>
+    /* ══════════════════════════════════════════
+       LOGIN PAGE — Inline JavaScript
+    ══════════════════════════════════════════ */
+
+    // ── Guard: redirect if already logged in ──
+    (function checkAuth() {
+      const user = LS.get(LS.keys.currentUser);
+      if (user) {
+        redirectByRole(user.role);
+      }
+    })();
+
+    function redirectByRole(role) {
+      const map = {
+        user:   'user-dashboard.html',
+        pandit: 'pandit-dashboard.html',
+        admin:  'admin-dashboard.html'
+      };
+      window.location.href = map[role] || 'user-dashboard.html';
+    }
+
+    // ── Password toggle ──
+    const pwToggle = document.getElementById('pwToggle');
+    const pwInput  = document.getElementById('loginPassword');
+    const pwIcon   = document.getElementById('pwIcon');
+
+    pwToggle.addEventListener('click', () => {
+      const isPass = pwInput.type === 'password';
+      pwInput.type = isPass ? 'text' : 'password';
+      pwIcon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+    });
+
+    // ── Fill demo credentials ──
+    function fillDemo(email, pass) {
+      document.getElementById('loginEmail').value    = email;
+      document.getElementById('loginPassword').value = pass;
+      hideError();
+      document.getElementById('loginEmail').focus();
+      UI.toast('Demo credentials filled — click Sign In!', 'info', '✨ Quick Demo');
+    }
+
+    // ── Show / hide error ──
+    function showError(msg) {
+      const box = document.getElementById('loginError');
+      document.getElementById('loginErrorMsg').textContent = msg || 'Invalid email or password.';
+      box.classList.add('show');
+    }
+
+    function hideError() {
+      document.getElementById('loginError').classList.remove('show');
+    }
+
+    // ── Forgot password ──
+    function showForgot(e) {
+      e.preventDefault();
+      UI.toast('Password reset is not available in demo mode. Use the demo credentials below.', 'info', '🔑 Forgot Password');
+    }
+
+    // ── Form submission ──
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      hideError();
+
+      const emailEl = document.getElementById('loginEmail');
+      const passEl  = document.getElementById('loginPassword');
+      const emailErr = document.getElementById('emailErr');
+      const passErr  = document.getElementById('passErr');
+
+      let valid = true;
+
+      // Validate email
+      const emailVal = emailEl.value.trim();
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        emailEl.classList.add('error');
+        emailErr.classList.add('show');
+        valid = false;
+      } else {
+        emailEl.classList.remove('error');
+        emailErr.classList.remove('show');
+      }
+
+      // Validate password
+      const passVal = passEl.value;
+      if (!passVal) {
+        passEl.classList.add('error');
+        passErr.classList.add('show');
+        valid = false;
+      } else {
+        passEl.classList.remove('error');
+        passErr.classList.remove('show');
+      }
+
+      if (!valid) return;
+
+      // Loading state
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Signing in…</span>';
+
+      setTimeout(() => {
+        // Find user in LocalStorage
+        const users = LS.get(LS.keys.users) || [];
+        const user  = users.find(u =>
+          u.email.toLowerCase() === emailVal.toLowerCase() &&
+          u.password === passVal
+        );
+
+        if (user) {
+          // Save current session
+          LS.set(LS.keys.currentUser, user);
+          UI.toast(`Welcome back, ${user.name}! 🙏`, 'success', 'Login Successful');
+          btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Redirecting…</span>';
+          setTimeout(() => redirectByRole(user.role), 900);
+        } else {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>Sign In</span>';
+          showError('Invalid email or password. Please try again or use the demo credentials below.');
+        }
+      }, 700);
+    });
+
+    // ── Clear errors on input ──
+    document.getElementById('loginEmail').addEventListener('input', hideError);
+    document.getElementById('loginPassword').addEventListener('input', hideError);
+  </script>
+</body>
+</html>
